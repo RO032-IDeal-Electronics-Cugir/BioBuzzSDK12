@@ -167,6 +167,8 @@ public class VisionAlignTeleOp extends RobotOpMode {
             robot.drivetrain.resetHeading();
         }
 
+        telemetry.addData("Sloth Status", "HOT RELOAD WORKS PROPERLY!");
+
         // Telemetrie Live Target & Pitch Calculat din Funcție
         double distanceInches = robot.turret.getCurrentDistanceInches();
         telemetry.addData("📏 Distanță Turelă -> HIVE", String.format(java.util.Locale.US, "%.2f in (%.2f m)", distanceInches, distanceInches * 0.0254));

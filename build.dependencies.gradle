@@ -29,4 +29,6 @@ dependencies {
     implementation 'com.squareup.okhttp3:okhttp:4.10.0'
     // FTC Dashboard (acmerobotics) - Pentru tuning live de variabile și grafice
     implementation 'com.acmerobotics.dashboard:dashboard:0.5.1'
+    // Sloth - Hot reload runtime (Dairy Foundation)
+    implementation 'dev.frozenmilk.sinister:Sloth:0.3.2'
 }
