@@ -21,10 +21,10 @@ public class ShooterConfig {
     public static boolean ENABLE_CUSTOM_PIDF = true;
 
     // Coeficienți PIDF Pollen Motor (P, I, D, F)
-    public static double POLLEN_PIDF_P = 100.0;
+    public static double POLLEN_PIDF_P = 49.0;
     public static double POLLEN_PIDF_I = 0.0;
     public static double POLLEN_PIDF_D = 0.0;
-    public static double POLLEN_PIDF_F = 14.0;
+    public static double POLLEN_PIDF_F = 17.0;
 
     // Coeficienți PIDF Nectar Motor (P, I, D, F)
     public static double NECTAR_PIDF_P = 50.0;
@@ -62,6 +62,6 @@ public class ShooterConfig {
     public static double MIN_RPM = 0.0;
 
     public static double MAX_PITCH_POSITION = 0.865;
-    public static double MIN_PITCH_POSITION = 0.0;
+    public static double MIN_PITCH_POSITION = 0.535;
 }
 
