@@ -14,7 +14,7 @@ public class ShooterConfig {
     public static double MOTOR_TICKS_PER_REV = 28.0;
 
     // Direcție Hardware Motoare (Motoare montate în oglindă pe robot)
-    public static DcMotorSimple.Direction POLLEN_MOTOR_DIRECTION = DcMotorSimple.Direction.REVERSE;
+    public static DcMotorSimple.Direction POLLEN_MOTOR_DIRECTION = DcMotorSimple.Direction.FORWARD;
     public static DcMotorSimple.Direction NECTAR_MOTOR_DIRECTION = DcMotorSimple.Direction.FORWARD;
 
     // Coeficienți Hardware PIDF pentru Control Loop pe REV Hub
@@ -53,10 +53,10 @@ public class ShooterConfig {
     public static double TARGET_RPM = 3000.0;
 
     // Valori implicite Shooter & Limite Mecanice (Configurabile în FTCDashboard / Panels)
-    public static double DEFAULT_POLLEN_RPM = 3500.0;
-    public static double DEFAULT_NECTAR_RPM = 3500.0;
-    public static double DEFAULT_POLLEN_PITCH = 0.865;
-    public static double DEFAULT_NECTAR_PITCH = 0.865;
+    public static double DEFAULT_POLLEN_RPM = 3000.0;
+    public static double DEFAULT_NECTAR_RPM = 3000.0;
+    public static double DEFAULT_POLLEN_PITCH = 0.85;
+    public static double DEFAULT_NECTAR_PITCH = 0.85;
 
     public static double MAX_RPM = 6000.0;
     public static double MIN_RPM = 0.0;
