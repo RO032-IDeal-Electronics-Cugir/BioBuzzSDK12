@@ -1,0 +1,29 @@
+# IntakeSubsystem.java
+
+**Fișier:** `org/firstinspires/ftc/teamcode/subsystems/IntakeSubsystem.java`
+
+## Rol
+Colectarea și transportul bilelor: motor intake, motor transfer, bara de intake (servo de poziție) și opritorul/gate (servo).
+
+## Date/Stare
+- `mode` — `ON`, `OFF`, `REVERSE` (mașină de stări simplă).
+- `slowMode` — alege `SLOW_POWER` în loc de `FAST_POWER`.
+- `intakeMotor`, `transferMotor`, `intakeBarServo`, `stopperServo`.
+
+## API public
+- `setMode/getMode`, `on()`, `stop()`, `reverse()`, `toggle()`.
+- `slowDown()` / `speedUp()`.
+- `setPower(p)` — aplică puterea și pe transfer (inversat dacă `REVERSE_TRANSFER_MOTOR`).
+- `shortReverse()` — comandă Ivy: reverse scurt, apoi `on()`.
+- `periodic()` — comandă infinită care aplică puterea după `mode`.
+- Bare: `raiseBar()`, `lowerBar()`, `setBarPosition()`, `getBarPosition()`.
+- Gate: `blockStopper()`, `openStopper()`, `isStopperBlocked()`, `getStopperPosition()`.
+- `printTelemetry(telemetry, level)`.
+
+## Dependențe
+`IntakeConfig` (puteri, timpi, poziții), motoare `intakeMotor` și `transferMotor`, servo `intakeBar` și `stopperServo`.
+
+## Ce trebuie verificat la modificare
+- În constructor bara se ridică și opritorul se blochează — starea de start trebuie păstrată.
+- `ShootSalvoCommand` și OpMode-urile apelează direct `stop()`, `on()`, `blockStopper()`, `openStopper()`; păstrează aceste nume.
+- Timpii și puterile stau în `IntakeConfig`, nu în cod.

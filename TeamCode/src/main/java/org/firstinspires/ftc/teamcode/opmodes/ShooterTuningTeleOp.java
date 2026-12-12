@@ -207,7 +207,24 @@ public class ShooterTuningTeleOp extends RobotOpMode {
 
         // Gamepad 2 - Toggle Secvență Salvă Automată (Pătrat = Spin-up + Gate Open + Auto/Manual Stop)
         if (gamepad2.squareWasPressed()) {
-            org.firstinspires.ftc.teamcode.commands.ShootSalvoCommand.toggleSalvo(robot);
+            switch (tuningTarget) {
+                case POLLEN_ONLY:
+                    robot.shooter.togglePollen();
+                    break;
+                case NECTAR_ONLY:
+                    robot.shooter.toggleNectar();
+                    break;
+                case BOTH:
+                    robot.shooter.toggle();
+                    break;
+            }
+
+            if (robot.shooter.isRunning()) {
+                robot.intake.on();
+            } else {
+                robot.intake.stop();
+            }
+//            org.firstinspires.ftc.teamcode.commands.ShootSalvoCommand.toggleSalvo(robot);
         }
 
         // Gamepad 2 - Control Turelă (Cross = AUTO_AIM, Circle = MANUAL, R3 = RESET ZERO)

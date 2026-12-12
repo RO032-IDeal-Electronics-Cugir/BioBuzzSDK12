@@ -1,0 +1,34 @@
+# DetaliiCod — descrierea codului scris
+
+Acest folder ține câte un fișier `.md` pentru fiecare clasă din `teamcode`.
+Regula echipei: după fiecare schimbare importantă în cod, se actualizează și fișierul de aici.
+
+## Convenție de nume
+- Un fișier `.md` per clasă, cu numele clasei: `TurretSubsystem.java` → `TurretSubsystem.md`.
+- Fiecare fișier are aceleași secțiuni: **Rol**, **Date/Stare**, **API public**, **Dependențe**, **Ce trebuie verificat la modificare**.
+- Clasele din `pedro/` sunt descrise în `Constants.md` și `Tuning.md`.
+
+## Index
+| Fișier | Rol scurt |
+|---|---|
+| `Robot.md` | Containerul central: creează subsistemele, ține telemetria, `periodic()`. |
+| `Alliance.md` | Enum RED/BLUE + starea alianței selectate. |
+| `RobotOpMode.md` | Clasa de bază pentru TeleOp: creează `Robot` și rulează scheduler-ul Ivy. |
+| `DrivetrainSubsystem.md` | Mecanum, field/robot centric, Pedro Follower + Pinpoint. |
+| `IntakeSubsystem.md` | Intake + transfer + bara + opritor (gate). |
+| `ShooterSubsystem.md` | Două flywheel-uri (pollen/nectar) pe RPM + pitch servo + regresie din JSON. |
+| `TurretSubsystem.md` | Turelă cu CRServo, PD, auto-aim pe coș, alegere coș cu histerezis. |
+| `VisionSubsystem.md` | Limelight 3A, două pipeline-uri, filtru EMA. |
+| `ShootSalvoCommand.md` | Secvența de lansare în salvă (spin-up → gate → salvare). |
+| `VisionAlignCommand.md` | Aliniere pe bilă cu PD pe `tx`. |
+| `AutoOpMode.md` | Autonomie simplă: selectare alianță, o linie Pedro, o salvă. |
+| `ShooterTuningTeleOp.md` | OpMode de calibrare: puncte CSV, regresie pătratică, salvare JSON. |
+| `VisionAlignTeleOp.md` | OpMode principal de meci: drive, intake, salvă, turelă, aliniere. |
+| `PDController.md` | PD + feedforward, cu deadband. |
+| `PolynomialRegression.md` | Fit pătratic (Cramer) + R², cerință de minim 3 grupuri de distanțe. |
+| `FindingBallConfig.md` | Constante PD/vision și geometria camerei. |
+| `IntakeConfig.md` | Puteri, timpi și poziții servo intake. |
+| `ShooterConfig.md` | PIDF hardware, limite RPM/pitch, coeficienți regresie, timpi salvă. |
+| `TurretConfig.md` | Coordonate coșuri, poziții de start, limite turelă, câștiguri PD. |
+| `Constants.md` | Configurația Pedro: Mecanum, Pinpoint, Foresight. |
+| `Tuning.md` | Tunere Pedro expuse în dashboard. |

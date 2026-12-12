@@ -66,7 +66,7 @@ public class ShooterConfig {
 
     // Secvență Lansare Salvă Automată (Configurabilă în Panels UI)
     public static double RPM_TOLERANCE_RPM = 250.0;
-    public static long MAX_SPINUP_WAIT_MS = 3000;
-    public static long SALVO_DURATION_MS = 1500;
+    public static long MAX_SPINUP_WAIT_MS = 4000;
+    public static long SALVO_DURATION_MS = 3000;
 }
 
