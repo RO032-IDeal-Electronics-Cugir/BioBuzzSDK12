@@ -12,4 +12,7 @@ public class IntakeConfig {
 
     public static double BAR_ZERO_POSITION = 0.1735;    // 847us
     public static double BAR_COLLECT_POSITION = 0.4725; // 1445us
+
+    public static double STOPPER_BLOCKED_POSITION = 0.22;
+    public static double STOPPER_OPEN_POSITION = 0.44;
 }

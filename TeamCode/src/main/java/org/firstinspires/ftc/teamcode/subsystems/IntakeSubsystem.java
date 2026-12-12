@@ -23,6 +23,7 @@ public class IntakeSubsystem {
     private DcMotor intakeMotor;
     private DcMotor transferMotor;
     private Servo intakeBarServo;
+    private Servo stopperServo;
     private Telemetry telemetry;
 
     private Mode mode = Mode.OFF;
@@ -42,6 +43,9 @@ public class IntakeSubsystem {
 
         intakeBarServo = hardwareMap.get(Servo.class, "intakeBar");
         raiseBar();
+
+        stopperServo = hardwareMap.get(Servo.class, "stopperServo");
+        blockStopper();
     }
 
     public void setMode(Mode mode) {
@@ -129,11 +133,33 @@ public class IntakeSubsystem {
         return intakeBarServo.getPosition();
     }
 
+    public void blockStopper() {
+        if (stopperServo != null) {
+            stopperServo.setPosition(IntakeConfig.STOPPER_BLOCKED_POSITION);
+        }
+    }
+
+    public void openStopper() {
+        if (stopperServo != null) {
+            stopperServo.setPosition(IntakeConfig.STOPPER_OPEN_POSITION);
+        }
+    }
+
+    public boolean isStopperBlocked() {
+        if (stopperServo == null) return true;
+        return Math.abs(stopperServo.getPosition() - IntakeConfig.STOPPER_BLOCKED_POSITION) < 1e-3;
+    }
+
+    public double getStopperPosition() {
+        return stopperServo != null ? stopperServo.getPosition() : IntakeConfig.STOPPER_BLOCKED_POSITION;
+    }
+
     public void printTelemetry(Telemetry telemetry, TelemetryLevel level) {
         if (telemetry == null || level == TelemetryLevel.NONE) return;
 
         telemetry.addData("Intake Mode", mode + (slowMode ? " (SLOW)" : ""));
         telemetry.addData("Intake Bar Pos", intakeBarServo.getPosition());
+        telemetry.addData("Stopper Gate", isStopperBlocked() ? "🔴 BLOCAT" : "🟢 DESCHIS");
     }
 
     public enum Mode {

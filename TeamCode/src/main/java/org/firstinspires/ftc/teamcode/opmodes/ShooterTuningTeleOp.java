@@ -49,6 +49,8 @@ public class ShooterTuningTeleOp extends RobotOpMode {
     private File pollenCsvFile;
     private File nectarCsvFile;
 
+    private boolean lastGateTestPressed = false;
+
     @Override
     public void init() {
         super.init();
@@ -203,25 +205,9 @@ public class ShooterTuningTeleOp extends RobotOpMode {
             }
         }
 
-        // Gamepad 2 - Toggle Flywheels ON / OFF & Intake/Transfer (Square / Patrat conform TuningTarget)
+        // Gamepad 2 - Toggle Secvență Salvă Automată (Pătrat = Spin-up + Gate Open + Auto/Manual Stop)
         if (gamepad2.squareWasPressed()) {
-            switch (tuningTarget) {
-                case POLLEN_ONLY:
-                    robot.shooter.togglePollen();
-                    break;
-                case NECTAR_ONLY:
-                    robot.shooter.toggleNectar();
-                    break;
-                case BOTH:
-                    robot.shooter.toggle();
-                    break;
-            }
-
-            if (robot.shooter.isRunning()) {
-                robot.intake.on();
-            } else {
-                robot.intake.stop();
-            }
+            org.firstinspires.ftc.teamcode.commands.ShootSalvoCommand.toggleSalvo(robot);
         }
 
         // Gamepad 2 - Control Turelă (Cross = AUTO_AIM, Circle = MANUAL, R3 = RESET ZERO)
@@ -234,6 +220,17 @@ public class ShooterTuningTeleOp extends RobotOpMode {
         if (gamepad2.rightStickButtonWasPressed()) {
             robot.turret.resetEncoder();
         }
+
+        // Gamepad 2 - Testare Manuală Directă Opritor Servo Gate (Left Trigger / L2 sau Touchpad simplu)
+        boolean gateTestPressed = (gamepad2.left_trigger > 0.5) || (gamepad2.touchpad && !gamepad2.triangle);
+        if (gateTestPressed && !lastGateTestPressed) {
+            if (robot.intake.isStopperBlocked()) {
+                robot.intake.openStopper();
+            } else {
+                robot.intake.blockStopper();
+            }
+        }
+        lastGateTestPressed = gateTestPressed;
 
         // Gamepad 2 - R1 + TRIUNGHI: CALCUL AUTOMAT REGRESIE & SALVARE JSON
         if (gamepad2.right_bumper && gamepad2.triangleWasPressed()) {
@@ -455,6 +452,8 @@ public class ShooterTuningTeleOp extends RobotOpMode {
         t.addData("🎯 Țintă Activă Tuning", tuningTarget);
         t.addData("⚡ Flywheel Pollen", robot.shooter.isPollenRunning() ? "🟢 ON" : "🔴 OFF");
         t.addData("⚡ Flywheel Nectar", robot.shooter.isNectarRunning() ? "🟢 ON" : "🔴 OFF");
+        t.addData("🛑 Opritor Gate", robot.intake.isStopperBlocked() ? "🔴 BLOCAT" : "🟢 DESCHIS");
+        t.addData("🚀 Stare Salvă", org.firstinspires.ftc.teamcode.commands.ShootSalvoCommand.isSalvoRunning() ? "🟢 SALVĂ ÎN CURS" : "🔴 INACTIVĂ");
         t.addData("📂 Sursă Coeficienți Curenți", ShooterSubsystem.coefficientsSource);
         t.addData("📏 Distanță calculată", String.format(Locale.US, "%.2f in (%.2f m)",
                 robot.turret.getCurrentDistanceInches(), robot.turret.getCurrentDistanceInches() * 0.0254));
@@ -492,7 +491,8 @@ public class ShooterTuningTeleOp extends RobotOpMode {
         t.addLine("═════════════ CONTROALE GAMEPAD 2 ═════════════");
         t.addLine("• L1 / Share: Comută POLLEN / NECTAR / BOTH");
         t.addLine("• DPad Sus/Jos: ±RPM (50/250 RPM) | DPad Stânga/Dreapta: ±Pitch Servo");
-        t.addLine("• Pătrat: Pornire / Oprire Flywheels + Intake & Transfer");
+        t.addLine("• Pătrat: TOGGLE SECVENȚĂ SALVĂ (Spin-up + Gate Open + Salvă 3s)");
+        t.addLine("• Left Trigger (L2) sau Touchpad: TESTARE MANUALĂ GATE (BLOCAT ↔ DESCHIS)");
         t.addLine("• Triunghi: SALVARE PUNCT ÎN CSV & MEMORIE");
         t.addLine("• R1 + Triunghi: CALCUL AUTOMAT REGRESIE & SALVARE JSON");
         t.addLine("• R3 (Stick Dreapta): RESETARE ZERO TURELĂ (0° DREPT ÎNAINTE)");

@@ -82,13 +82,13 @@ public class AutoOpMode extends LinearOpMode {
 
         schedule(sequential(
                 parallel(
-                        instant(() -> robot.intake.on()),
+                        instant(() -> {
+                            robot.intake.on();
+                            robot.intake.blockStopper();
+                        }),
                         follow(follower, path1)
                 ),
-                instant(() -> robot.intake.stop()),
-                instant(() -> robot.shooter.turnOn()),
-                waitMs(2000),
-                instant(() -> robot.shooter.turnOff())
+                org.firstinspires.ftc.teamcode.commands.ShootSalvoCommand.getSalvoCommand(robot)
         ));
 
         while (opModeIsActive()) {

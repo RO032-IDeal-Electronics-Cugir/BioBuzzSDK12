@@ -118,6 +118,27 @@ public class ShooterSubsystem {
         }
     }
 
+    public boolean isAtTargetRPM(double tolerance) {
+        double pollenRpmMeasured = getPollenCurrentRPM();
+        double nectarRpmMeasured = getNectarCurrentRPM();
+
+        // Dacă un motor este pornit în cod dar e neconectat fizic (0 RPM) în timp ce celălalt se învârte, îl ignorăm
+        boolean ignorePollen = isPollenRunning && pollenRpmMeasured == 0.0 && nectarRpmMeasured > 50.0;
+        boolean ignoreNectar = isNectarRunning && nectarRpmMeasured == 0.0 && pollenRpmMeasured > 50.0;
+
+        boolean pollenReady = !isPollenRunning || pollenMotor == null || ignorePollen || Math.abs(pollenRpmMeasured - pollenRPM) <= tolerance;
+        boolean nectarReady = !isNectarRunning || nectarMotor == null || ignoreNectar || Math.abs(nectarRpmMeasured - nectarRPM) <= tolerance;
+
+        boolean hasActiveMotor = (isPollenRunning && pollenMotor != null && !ignorePollen)
+                              || (isNectarRunning && nectarMotor != null && !ignoreNectar);
+
+        return hasActiveMotor && pollenReady && nectarReady;
+    }
+
+    public boolean isAtTargetRPM() {
+        return isAtTargetRPM(ShooterConfig.RPM_TOLERANCE_RPM);
+    }
+
     public static void loadCoefficientsFromJson() {
         try {
             File mainFile = new File(AppUtil.ROOT_FOLDER, "FIRST/shooter_coefficients.json");

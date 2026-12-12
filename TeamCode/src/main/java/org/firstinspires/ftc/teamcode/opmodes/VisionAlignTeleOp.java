@@ -104,24 +104,6 @@ public class VisionAlignTeleOp extends RobotOpMode {
 
         robot.drivetrain.drive(forward, strafe, turn);
 
-        // Gamepad 1 - Shooter Control (R1 / Right Bumper = Pornire / Oprire Shootere)
-        if (gamepad1.rightBumperWasPressed()) {
-            robot.shooter.toggle();
-        }
-
-        // Gamepad 1 - Intake Control
-        if (gamepad1.leftBumperWasPressed()) {
-            robot.intake.shortReverse().schedule();
-        } else if (!gamepad1.left_bumper) {
-            if (gamepad1.cross) {
-                robot.intake.on();
-            } else if (gamepad1.circle) {
-                robot.intake.reverse();
-            } else {
-                robot.intake.stop();
-            }
-        }
-
         // Gamepad 1 - Bara la intake
         if (gamepad1.dpadUpWasPressed()) {
             robot.intake.raiseBar();
@@ -129,12 +111,23 @@ public class VisionAlignTeleOp extends RobotOpMode {
             robot.intake.lowerBar();
         }
 
-        // Gamepad 2 - Schimbare Alianță
-        if (gamepad2.leftBumperWasPressed()) {
-            robot.setAlliance(Alliance.RED);
-        }
+        // Gamepad 2 - Tragere Salvă Automată (Right Bumper = Toggle Salvă)
         if (gamepad2.rightBumperWasPressed()) {
-            robot.setAlliance(Alliance.BLUE);
+            org.firstinspires.ftc.teamcode.commands.ShootSalvoCommand.toggleSalvo(robot);
+        }
+
+        // Gamepad 2 - Colectare (Left Bumper / Left Trigger -> Intake + Transfer cu Opritor Blocat)
+        if (!org.firstinspires.ftc.teamcode.commands.ShootSalvoCommand.isSalvoRunning()) {
+            if (gamepad2.left_bumper || gamepad2.left_trigger > 0.1) {
+                robot.intake.on();
+                robot.intake.blockStopper();
+            } else if (gamepad1.leftBumperWasPressed()) {
+                robot.intake.shortReverse().schedule();
+            } else if (gamepad1.circle) {
+                robot.intake.reverse();
+            } else {
+                robot.intake.stop();
+            }
         }
 
         // Gamepad 2 - Control Moduri Turelă

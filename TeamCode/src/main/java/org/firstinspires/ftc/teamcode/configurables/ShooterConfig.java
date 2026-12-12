@@ -21,7 +21,7 @@ public class ShooterConfig {
     public static boolean ENABLE_CUSTOM_PIDF = true;
 
     // Coeficienți PIDF Pollen Motor (P, I, D, F)
-    public static double POLLEN_PIDF_P = 49.0;
+    public static double POLLEN_PIDF_P = 100.0;
     public static double POLLEN_PIDF_I = 0.0;
     public static double POLLEN_PIDF_D = 0.0;
     public static double POLLEN_PIDF_F = 17.0;
@@ -50,11 +50,11 @@ public class ShooterConfig {
     public static double NECTAR_PITCH_B = 0.002;
     public static double NECTAR_PITCH_C = 0.40;
 
-    public static double TARGET_RPM = 3000.0;
+    public static double TARGET_RPM = 2500.0;
 
     // Valori implicite Shooter & Limite Mecanice (Configurabile în FTCDashboard / Panels)
-    public static double DEFAULT_POLLEN_RPM = 3000.0;
-    public static double DEFAULT_NECTAR_RPM = 3000.0;
+    public static double DEFAULT_POLLEN_RPM = 2500.0;
+    public static double DEFAULT_NECTAR_RPM = 2500.0;
     public static double DEFAULT_POLLEN_PITCH = 0.85;
     public static double DEFAULT_NECTAR_PITCH = 0.85;
 
@@ -63,5 +63,10 @@ public class ShooterConfig {
 
     public static double MAX_PITCH_POSITION = 0.865;
     public static double MIN_PITCH_POSITION = 0.535;
+
+    // Secvență Lansare Salvă Automată (Configurabilă în Panels UI)
+    public static double RPM_TOLERANCE_RPM = 250.0;
+    public static long MAX_SPINUP_WAIT_MS = 3000;
+    public static long SALVO_DURATION_MS = 1500;
 }
 
