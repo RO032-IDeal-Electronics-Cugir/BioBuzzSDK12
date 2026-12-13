@@ -227,6 +227,11 @@ public class ShooterTuningTeleOp extends RobotOpMode {
 //            org.firstinspires.ftc.teamcode.commands.ShootSalvoCommand.toggleSalvo(robot);
         }
 
+        if (gamepad1.squareWasPressed()) {
+            org.firstinspires.ftc.teamcode.commands.ShootSalvoCommand.toggleSalvo(robot);
+
+        }
+
         // Gamepad 2 - Control Turelă (Cross = AUTO_AIM, Circle = MANUAL, R3 = RESET ZERO)
         if (gamepad2.crossWasPressed()) {
             robot.turret.setMode(TurretSubsystem.Mode.AUTO_AIM);
