@@ -24,7 +24,7 @@ public class ShooterConfig {
     public static double POLLEN_PIDF_P = 100.0;
     public static double POLLEN_PIDF_I = 0.0;
     public static double POLLEN_PIDF_D = 0.0;
-    public static double POLLEN_PIDF_F = 17.0;
+    public static double POLLEN_PIDF_F = 19.0;
 
     // Coeficienți PIDF Nectar Motor (P, I, D, F)
     public static double NECTAR_PIDF_P = 50.0;
