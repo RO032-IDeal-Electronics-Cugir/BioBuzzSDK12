@@ -25,8 +25,12 @@ describing the code already written which should be modified after
 every change in code(if something meaningful has changed) - every file should have a description
 file attached in that folder. Make sure to read those files before planning the code
 
-We tend on using PID/PIDF constants(not the DcMotor class, ones using formulas based on current
-and target position) and Finite State Machines to enhace the user experience
-and make the code easier to debug. If you intend to use something similar/these exact ones, mention
-them beforehand
+We tend on using PID/PIDF constants (not the DcMotor class, ones using formulas based on current
+and target position).
+
+For action sequencing and orchestration, we use Ivy (`com.pedropathing.ivy`) as our Command-Based framework
+(`sequential`, `parallel`, `waitMs`, `waitUntil`, `follow`, etc.).
+Finite State Machines (FSMs) should be used inside Subsystems to manage internal hardware and operational states
+(e.g., `ON`, `OFF`, `REVERSE` or `SEARCHING`, `LOCKED`), which are then controlled via Ivy Commands.
+If you intend to use something similar/these exact ones, mention them beforehand.
 
