@@ -7,6 +7,7 @@ Regula echipei: după fiecare schimbare importantă în cod, se actualizează ș
 - Un fișier `.md` per clasă, cu numele clasei: `TurretSubsystem.java` → `TurretSubsystem.md`.
 - Fiecare fișier are aceleași secțiuni: **Rol**, **Date/Stare**, **API public**, **Dependențe**, **Ce trebuie verificat la modificare**.
 - Clasele din `pedro/` sunt descrise în `Constants.md` și `Tuning.md`.
+- Clasele din `opmodes/auto/` și-au primit descrierile la 13.12.2026. Sunt goale acum (schelet).
 
 ## Index
 | Fișier | Rol scurt |
@@ -22,6 +23,10 @@ Regula echipei: după fiecare schimbare importantă în cod, se actualizează ș
 | `ShootSalvoCommand.md` | Secvența de lansare în salvă (spin-up → gate → salvare). |
 | `VisionAlignCommand.md` | Aliniere pe bilă cu PD pe `tx`. |
 | `AutoOpMode.md` | Autonomie simplă: selectare alianță, o linie Pedro, o salvă. |
+| `Auto_Hive_Up_Red.md` | Schelet gol: autonomie RED, varianta „Up”. |
+| `Auto_Hive_Up_Blue.md` | Schelet gol: autonomie BLUE, varianta „Up”. |
+| `Auto_Hive_Down_Red.md` | Schelet gol: autonomie RED, varianta „Down”. |
+| `Auto_Hive_Down_Blue.md` | Schelet gol: autonomie BLUE, varianta „Down”. |
 | `ShooterTuningTeleOp.md` | OpMode de calibrare: puncte CSV, regresie pătratică, salvare JSON. |
 | `VisionAlignTeleOp.md` | OpMode principal de meci: drive, intake, salvă, turelă, aliniere. |
 | `PDController.md` | PD + feedforward, cu deadband. |
