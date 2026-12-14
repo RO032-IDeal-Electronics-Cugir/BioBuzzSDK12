@@ -116,6 +116,14 @@ public class TurretSubsystem {
         return (ticks * 360.0) / TurretConfig.TICKS_PER_TURRET_REV;
     }
 
+    /**
+     * Adevărat când turela e aproape de unghiul țintă curent.
+     * Folosit înainte de a trage, ca bila să nu plece cât timp turela se rotește.
+     */
+    public boolean isAimed(double toleranceDeg) {
+        return Math.abs(currentTargetAngleDeg - getTurretAngleDeg()) <= toleranceDeg;
+    }
+
     public void setManualTargetAngleDeg(double angleDeg) {
         this.manualTargetAngleDeg = Math.max(TurretConfig.MIN_LIMIT_DEG,
                                     Math.min(TurretConfig.MAX_LIMIT_DEG, angleDeg));

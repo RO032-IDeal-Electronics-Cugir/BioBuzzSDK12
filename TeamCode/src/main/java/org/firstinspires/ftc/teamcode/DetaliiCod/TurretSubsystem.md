@@ -15,6 +15,7 @@ Turela: un `CRServo` condus cu controller PD și un encoder separat. Calculează
 ## API public
 - Setări: `setFollower`, `setDrivetrain`, `setAlliance`, `setMode`, `setOpModeActive`.
 - Citiri: `getMode`, `getCurrentGoal`, `getCurrentDistanceInches`, `getCurrentTargetAngleDeg`, `getTurretAngleDeg`.
+- `isAimed(toleranceDeg)` — `true` când diferența dintre unghiul țintă curent și unghiul real e în toleranță. Folosit înainte de salvare, ca bila să nu plece cât timp turela se rotește.
 - Manual: `setManualTargetAngleDeg`, `adjustManualAngle`.
 - `resetEncoder()` — resetează encoderul la 0 (turela drept înainte).
 - `periodic()` — bucla principală: poziție robot → poziție turelă → alegere coș → unghi țintă → PD → putere servo.

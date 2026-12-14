@@ -29,8 +29,8 @@ public class TurretConfig {
     // Parametri Mecanici & Senzori Turelă
     public static double TURRET_OFFSET_Y_CM = -10.0; // 10 cm în spatele centrului robotului
     public static double TICKS_PER_TURRET_REV = 24576.0; // 3 rotiri servo * 8192 tick-uri encoder REV
-    public static double MAX_LIMIT_DEG = 270.0;
-    public static double MIN_LIMIT_DEG = -270.0;
+    public static double MAX_LIMIT_DEG = 100.0;
+    public static double MIN_LIMIT_DEG = -100.0;
 
     // Sensuri Direcții & Inversări (Bifabil din Panels)
     public static boolean INVERT_ENCODER = false;

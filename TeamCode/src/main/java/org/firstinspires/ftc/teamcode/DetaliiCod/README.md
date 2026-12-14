@@ -23,7 +23,7 @@ Regula echipei: după fiecare schimbare importantă în cod, se actualizează ș
 | `ShootSalvoCommand.md` | Secvența de lansare în salvă (spin-up → gate → salvare). |
 | `VisionAlignCommand.md` | Aliniere pe bilă cu PD pe `tx`. |
 | `AutoOpMode.md` | Autonomie simplă: selectare alianță, o linie Pedro, o salvă. |
-| `Auto_Hive_Up_Red.md` | Schelet gol: autonomie RED, varianta „Up”. |
+| `Auto_Hive_Up_Red.md` | Autonomie RED: preload la start, apoi curbă la `ShootHiveBack`. |
 | `Auto_Hive_Up_Blue.md` | Schelet gol: autonomie BLUE, varianta „Up”. |
 | `Auto_Hive_Down_Red.md` | Schelet gol: autonomie RED, varianta „Down”. |
 | `Auto_Hive_Down_Blue.md` | Schelet gol: autonomie BLUE, varianta „Down”. |

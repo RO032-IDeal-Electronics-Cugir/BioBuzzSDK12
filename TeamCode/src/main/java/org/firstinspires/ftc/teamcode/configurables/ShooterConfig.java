@@ -72,14 +72,14 @@ public class ShooterConfig {
     // Valori implicite Shooter & Limite Mecanice (Configurabile în FTCDashboard / Panels)
     public static double DEFAULT_POLLEN_RPM = 2500.0;
     public static double DEFAULT_NECTAR_RPM = 2500.0;
-    public static double DEFAULT_POLLEN_PITCH = 0.85;
+    public static double DEFAULT_POLLEN_PITCH = 0.946;
     public static double DEFAULT_NECTAR_PITCH = 0.85;
 
     public static double MAX_RPM = 6000.0;
     public static double MIN_RPM = 0.0;
 
-    public static double MAX_PITCH_POSITION = 0.865;
-    public static double MIN_PITCH_POSITION = 0.535;
+    public static double MAX_PITCH_POSITION = 0.945;
+    public static double MIN_PITCH_POSITION = 0.740;
 
     // Secvență Lansare Salvă Automată (Configurabilă în Panels UI)
     public static double RPM_TOLERANCE_RPM = 250.0;
