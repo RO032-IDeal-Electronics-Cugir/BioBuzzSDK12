@@ -12,12 +12,12 @@ OpMode de calibrare a shooter-ului. Colectează puncte (distanță, RPM, pitch) 
 - `lastPollenEntry`, `lastNectarEntry`, `lastRegressionSummary` — text pentru telemetrie.
 
 ## Controale
-- **Gamepad 1**: drive (stick stânga + triggere), `share` = comută field/robot centric.
+- **Gamepad 1**: drive (stick stânga + triggere), `share` = comută field/robot centric, **Pătrat = `ShootSalvoCommand.toggleSalvo(robot)`** (pornește sau oprește salva completă).
 - **Gamepad 2**:
   - L1 / Share — comută ținta de tuning;
   - DPad sus/jos — ±RPM (50, sau 250 cu R1 ținut);
   - DPad stânga/dreapta — ±pitch (0.005, sau 0.02 cu R1);
-  - Pătrat — pornește/oprește shooter-ul (+ intake);
+  - Pătrat — pornește/oprește shooter-ul (+ intake). Linia cu `ShootSalvoCommand.toggleSalvo(robot)` de aici este comentată; salva se pornește de pe pătratul gamepadului 1. Butonul nu deschide opritorul singur.
   - L2 / Touchpad — testează opritorul (blocat ↔ deschis);
   - Triunghi — salvează punctul curent în CSV;
   - R1 + Triunghi — calculează regresia și salvează JSON;

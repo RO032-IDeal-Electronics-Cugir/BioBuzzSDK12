@@ -30,9 +30,11 @@ public class ShooterSubsystem {
 
     public static String coefficientsSource = "DEFAULTS (Fișier negăsit)";
     public static String defaultPollenPidf = "N/A";
+    public static String defaultPollen1Pidf = "N/A";
     public static String defaultNectarPidf = "N/A";
 
     private DcMotorEx pollenMotor;
+    private DcMotorEx pollenMotor1;
     private DcMotorEx nectarMotor;
     private Servo pitchServoPollen;
     private Servo pitchServoNectar;
@@ -67,6 +69,20 @@ public class ShooterSubsystem {
             pollenMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         } catch (Exception e) {
             pollenMotor = null;
+        }
+
+        // Al doilea motor pollen are nume hardware separat: "pollenMotor1"
+        try {
+            pollenMotor1 = hardwareMap.get(DcMotorEx.class, "pollenMotor1");
+            pollenMotor1.setDirection(ShooterConfig.POLLEN1_MOTOR_DIRECTION);
+            pollenMotor1.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            pollenMotor1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        } catch (Exception e) {
+            pollenMotor1 = null;
+        }
+
+        if (!ShooterConfig.POLLEN1_ENABLED) {
+            pollenMotor1 = null;
         }
 
         try {
@@ -109,6 +125,30 @@ public class ShooterSubsystem {
         }
     }
 
+    public static double pollen1RpmToTicksPerSec(double rpm) {
+        return (rpm * ShooterConfig.POLLEN1_MOTOR_TICKS_PER_REV) / 60.0;
+    }
+
+    public static double pollen1TicksPerSecToRpm(double ticksPerSec) {
+        return (ticksPerSec * 60.0) / ShooterConfig.POLLEN1_MOTOR_TICKS_PER_REV;
+    }
+
+    // Ținta celui de-al doilea motor pollen: urmează RPM-ul grupului, corectat cu raportul de diametru.
+    public double getPollen1TargetRPM() {
+        if (!ShooterConfig.POLLEN1_ENABLED) return 0.0;
+        double target = pollenRPM * ShooterConfig.POLLEN1_RATIO;
+        return Math.max(ShooterConfig.POLLEN1_MIN_RPM, Math.min(ShooterConfig.POLLEN1_MAX_RPM, target));
+    }
+
+    public double getPollen1CurrentRPM() {
+        if (pollenMotor1 == null) return 0.0;
+        try {
+            return pollen1TicksPerSecToRpm(pollenMotor1.getVelocity());
+        } catch (Exception e) {
+            return 0.0;
+        }
+    }
+
     public double getNectarCurrentRPM() {
         if (nectarMotor == null) return 0.0;
         try {
@@ -129,10 +169,19 @@ public class ShooterSubsystem {
         boolean pollenReady = !isPollenRunning || pollenMotor == null || ignorePollen || Math.abs(pollenRpmMeasured - pollenRPM) <= tolerance;
         boolean nectarReady = !isNectarRunning || nectarMotor == null || ignoreNectar || Math.abs(nectarRpmMeasured - nectarRPM) <= tolerance;
 
+        // Al doilea motor pollen se verifică separat, cu ținta lui (RPM * raport de diametru)
+        double pollen1RpmMeasured = getPollen1CurrentRPM();
+        double pollen1TargetRpm = getPollen1TargetRPM();
+        boolean poll1Running = isPollenRunning && pollenMotor1 != null;
+        boolean ignorePollen1 = poll1Running && pollen1RpmMeasured == 0.0
+                && (pollenRpmMeasured > 50.0 || nectarRpmMeasured > 50.0);
+        boolean pollen1Ready = !poll1Running || ignorePollen1 || Math.abs(pollen1RpmMeasured - pollen1TargetRpm) <= tolerance;
+
         boolean hasActiveMotor = (isPollenRunning && pollenMotor != null && !ignorePollen)
+                              || (poll1Running && !ignorePollen1)
                               || (isNectarRunning && nectarMotor != null && !ignoreNectar);
 
-        return hasActiveMotor && pollenReady && nectarReady;
+        return hasActiveMotor && pollenReady && pollen1Ready && nectarReady;
     }
 
     public boolean isAtTargetRPM() {
@@ -515,6 +564,15 @@ public class ShooterSubsystem {
         }
 
         try {
+            if (pollenMotor1 != null) {
+                PIDFCoefficients pidf = pollenMotor1.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
+                defaultPollen1Pidf = String.format(java.util.Locale.US, "P=%.2f, I=%.2f, D=%.2f, F=%.2f", pidf.p, pidf.i, pidf.d, pidf.f);
+            }
+        } catch (Exception e) {
+            defaultPollen1Pidf = "Eroare citire";
+        }
+
+        try {
             if (nectarMotor != null) {
                 PIDFCoefficients pidf = nectarMotor.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
                 defaultNectarPidf = String.format(java.util.Locale.US, "P=%.2f, I=%.2f, D=%.2f, F=%.2f", pidf.p, pidf.i, pidf.d, pidf.f);
@@ -533,6 +591,15 @@ public class ShooterSubsystem {
                     ShooterConfig.POLLEN_PIDF_I,
                     ShooterConfig.POLLEN_PIDF_D,
                     ShooterConfig.POLLEN_PIDF_F
+            ));
+        }
+
+        if (pollenMotor1 != null) {
+            pollenMotor1.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(
+                    ShooterConfig.POLLEN1_PIDF_P,
+                    ShooterConfig.POLLEN1_PIDF_I,
+                    ShooterConfig.POLLEN1_PIDF_D,
+                    ShooterConfig.POLLEN1_PIDF_F
             ));
         }
 
@@ -555,6 +622,11 @@ public class ShooterSubsystem {
                 double targetTicks = isPollenRunning ? rpmToTicksPerSec(pollenRPM) : 0.0;
                 pollenMotor.setVelocity(targetTicks);
             }
+            if (pollenMotor1 != null) {
+                pollenMotor1.setDirection(ShooterConfig.POLLEN1_MOTOR_DIRECTION);
+                double targetTicks = isPollenRunning ? pollen1RpmToTicksPerSec(getPollen1TargetRPM()) : 0.0;
+                pollenMotor1.setVelocity(targetTicks);
+            }
             if (nectarMotor != null) {
                 nectarMotor.setDirection(ShooterConfig.NECTAR_MOTOR_DIRECTION);
                 double targetTicks = isNectarRunning ? rpmToTicksPerSec(nectarRPM) : 0.0;
@@ -576,6 +648,8 @@ public class ShooterSubsystem {
         // Telemetrie Numerica (Plotting în FTC Dashboard / Panels)
         telemetry.addData("Pollen Target RPM", isPollenRunning ? pollenRPM : 0.0);
         telemetry.addData("Pollen Current RPM", getPollenCurrentRPM());
+        telemetry.addData("Pollen1 Target RPM", isPollenRunning ? getPollen1TargetRPM() : 0.0);
+        telemetry.addData("Pollen1 Current RPM", getPollen1CurrentRPM());
         telemetry.addData("Nectar Target RPM", isNectarRunning ? nectarRPM : 0.0);
         telemetry.addData("Nectar Current RPM", getNectarCurrentRPM());
 
@@ -585,11 +659,14 @@ public class ShooterSubsystem {
         telemetry.addData("Pollen Shooter", String.format(java.util.Locale.US, "RPM: %.0f (Curent: %.0f) | Pitch: %.3f", pollenRPM, getPollenCurrentRPM(), pollenPitchPosition));
         telemetry.addData("Nectar Shooter", String.format(java.util.Locale.US, "RPM: %.0f (Curent: %.0f) | Pitch: %.3f", nectarRPM, getNectarCurrentRPM(), nectarPitchPosition));
         telemetry.addData("REV Default Pollen PIDF", defaultPollenPidf);
+        telemetry.addData("REV Default Pollen1 PIDF", defaultPollen1Pidf);
         telemetry.addData("REV Default Nectar PIDF", defaultNectarPidf);
 
         if (ShooterConfig.ENABLE_CUSTOM_PIDF) {
             telemetry.addData("Active Pollen PIDF", String.format(java.util.Locale.US, "P=%.2f, I=%.2f, D=%.2f, F=%.2f",
                     ShooterConfig.POLLEN_PIDF_P, ShooterConfig.POLLEN_PIDF_I, ShooterConfig.POLLEN_PIDF_D, ShooterConfig.POLLEN_PIDF_F));
+            telemetry.addData("Active Pollen1 PIDF", String.format(java.util.Locale.US, "P=%.2f, I=%.2f, D=%.2f, F=%.2f",
+                    ShooterConfig.POLLEN1_PIDF_P, ShooterConfig.POLLEN1_PIDF_I, ShooterConfig.POLLEN1_PIDF_D, ShooterConfig.POLLEN1_PIDF_F));
             telemetry.addData("Active Nectar PIDF", String.format(java.util.Locale.US, "P=%.2f, I=%.2f, D=%.2f, F=%.2f",
                     ShooterConfig.NECTAR_PIDF_P, ShooterConfig.NECTAR_PIDF_I, ShooterConfig.NECTAR_PIDF_D, ShooterConfig.NECTAR_PIDF_F));
         }

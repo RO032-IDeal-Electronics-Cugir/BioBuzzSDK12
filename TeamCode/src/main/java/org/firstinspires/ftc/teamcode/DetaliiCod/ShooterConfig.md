@@ -7,11 +7,12 @@ Toate constantele shooter-ului: hardware, PIDF intern al motoarelor, limite, coe
 
 ## Grupe de valori
 - **Hardware:** `MOTOR_TICKS_PER_REV` (28.0), `POLLEN_MOTOR_DIRECTION`, `NECTAR_MOTOR_DIRECTION`.
-- **PIDF REV Hub:** `ENABLE_CUSTOM_PIDF`, `POLLEN_PIDF_*` (P=100, F=17), `NECTAR_PIDF_*` (P=50, F=15).
+- **Al doilea motor pollen** (nume hardware `pollenMotor1`): `POLLEN1_ENABLED`, `POLLEN1_RATIO` (2.0), `POLLEN1_MOTOR_DIRECTION`, `POLLEN1_MOTOR_TICKS_PER_REV` (28.0), `POLLEN1_MIN_RPM`, `POLLEN1_MAX_RPM` (6000).
+- **PIDF REV Hub:** `ENABLE_CUSTOM_PIDF`, `POLLEN_PIDF_*` (P = 100, I = 0, D = 0, F = 19), `POLLEN1_PIDF_*` (P = 100, I = 0, D = 0, F = 9.5), `NECTAR_PIDF_*` (P = 50, I = 0, D = 0, F = 15).
 - **Regresie:** `POLLEN_RPM_A/B/C`, `POLLEN_PITCH_A/B/C`, `NECTAR_RPM_*`, `NECTAR_PITCH_*`. Se suprascriu din JSON la inițializare.
 - **Limite:** `MIN_RPM`, `MAX_RPM` (6000), `MIN_PITCH_POSITION` (0.535), `MAX_PITCH_POSITION` (0.865).
 - **Implicite:** `DEFAULT_POLLEN_RPM`, `DEFAULT_NECTAR_RPM` (2500), `DEFAULT_*_PITCH` (0.85), `TARGET_RPM`.
-- **Salvă:** `RPM_TOLERANCE_RPM` (250), `MAX_SPINUP_WAIT_MS` (4000), `SALVO_DURATION_MS` (3000).
+- **Salvă:** `RPM_TOLERANCE_RPM` (250), `MAX_SPINUP_WAIT_MS` (4000), `SALVO_DURATION_MS` (5000).
 - **Stare:** `COEFFICIENTS_SOURCE` — text despre sursa coeficienților.
 
 ## Dependențe
@@ -20,7 +21,12 @@ Folosit de `ShooterSubsystem`, `ShootSalvoCommand`, `ShooterTuningTeleOp`.
 ## Ce trebuie verificat la modificare
 - `MOTOR_TICKS_PER_REV` depinde de motor (28 = 1:1); o valoare greșită strică toate RPM-urile.
 - Motorul actual este goBILDA 5000-0002-4008 (MATRIX 1:1, 5800 RPM liber, encoder 28 pulsații/rotație pe axul motorului). Deci 28.0 este corect.
-- **Valori verificate pe robot (12.12.2026):** `POLLEN_PIDF_P = 100`, `POLLEN_PIDF_F = 21`. Cu F = 17 rămâne o eroare staționară de ~100 RPM sub țintă. Cu P = 13 bucla nu atinge deloc ținta (se oprește la ~1500 RPM).
+- **Valori în cod acum (13.12.2026):** pollen P = 100, F = 19; nectar P = 50, F = 15; I = 0, D = 0 pe ambele.
+- **Valori din testele reale (12.12.2026):** ținta de 2500 RPM s-a ținut cel mai bine cu P = 100 și F = 21 pe ambele roți. Valorile din cod acum sunt 19 pe pollen și 15 pe nectar. Dacă apare din nou eroare staționară de ~100 RPM sub țintă, urcă F spre 21.
+- `POLLEN1_RATIO` este raportul de diametre dintre cele două roți. Viteza la suprafață este `v = pi · D · n`, deci pentru roată de jumătate din diametru raportul este 2.0. Pune 1.0 dacă roțile au același diametru.
+- La țintă dublă, `POLLEN1_PIDF_F` trebuie să fie cam jumătate din `POLLEN_PIDF_F` (regula `F ≈ 32767 / V_max_ticks`). Valoarea 9.5 este o estimare — măsoară pe robot.
+- Ținta motorului mic este limitată de `POLLEN1_MAX_RPM` (6000). La RPM de grup 3000, motorul mic ar cere 6000 — la limită.
+- Cu P = 13 bucla nu atinge deloc ținta (se oprește la ~1500 RPM).
 - Plafonul real măsurat este ~3000–3200 RPM la 11–12 V. Peste asta regulatorul stă la 100% putere, iar `isAtTargetRPM()` nu devine true. Cauza este mecanică (frecare), nu PID.
 - Coeficienții din JSON se încarcă la construirea `ShooterSubsystem`, deci un OpMode nou e nevoie după salvare.
 - Nu pune valori dinamice în câmpuri marcate `final` — dashboard-ul nu le poate schimba.

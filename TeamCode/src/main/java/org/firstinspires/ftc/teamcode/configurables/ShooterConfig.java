@@ -17,6 +17,16 @@ public class ShooterConfig {
     public static DcMotorSimple.Direction POLLEN_MOTOR_DIRECTION = DcMotorSimple.Direction.FORWARD;
     public static DcMotorSimple.Direction NECTAR_MOTOR_DIRECTION = DcMotorSimple.Direction.FORWARD;
 
+    // Al doilea motor Pollen (nume hardware "pollenMotor1"), cu roată de diametru diferit.
+    // Viteza la suprafață: v = pi * D * n. Pentru roată de jumătate din diametru, n trebuie dublu.
+    // Deci RPM_1 = POLLEN1_RATIO * RPM_pollen. Cu roată la jumătate, pune 2.0.
+    public static boolean POLLEN1_ENABLED = true;
+    public static double POLLEN1_RATIO = 2.0;
+    public static DcMotorSimple.Direction POLLEN1_MOTOR_DIRECTION = DcMotorSimple.Direction.FORWARD;
+    public static double POLLEN1_MOTOR_TICKS_PER_REV = 28.0;
+    public static double POLLEN1_MAX_RPM = 6000.0;
+    public static double POLLEN1_MIN_RPM = 0.0;
+
     // Coeficienți Hardware PIDF pentru Control Loop pe REV Hub
     public static boolean ENABLE_CUSTOM_PIDF = true;
 
@@ -25,6 +35,13 @@ public class ShooterConfig {
     public static double POLLEN_PIDF_I = 0.0;
     public static double POLLEN_PIDF_D = 0.0;
     public static double POLLEN_PIDF_F = 19.0;
+
+    // Coeficienți PIDF Al Doilea Motor Pollen (P, I, D, F)
+    // F ≈ 32767 / V_max_ticks. La țintă dublă, F scade la jumătate față de POLLEN_PIDF_F.
+    public static double POLLEN1_PIDF_P = 100.0;
+    public static double POLLEN1_PIDF_I = 0.0;
+    public static double POLLEN1_PIDF_D = 0.0;
+    public static double POLLEN1_PIDF_F = 9.5;
 
     // Coeficienți PIDF Nectar Motor (P, I, D, F)
     public static double NECTAR_PIDF_P = 50.0;
