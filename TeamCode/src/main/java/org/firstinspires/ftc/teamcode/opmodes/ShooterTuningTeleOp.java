@@ -485,10 +485,13 @@ public class ShooterTuningTeleOp extends RobotOpMode {
 
         t.addLine("═════════════ COEFICIENȚI HARDWARE PIDF (REV HUB) ═════════════");
         t.addData("⚙️ Pollen Default REV PIDF", ShooterSubsystem.defaultPollenPidf);
+        t.addData("⚙️ Pollen1 Default REV PIDF", ShooterSubsystem.defaultPollen1Pidf);
         t.addData("⚙️ Nectar Default REV PIDF", ShooterSubsystem.defaultNectarPidf);
         if (ShooterConfig.ENABLE_CUSTOM_PIDF) {
             t.addData("🎛️ Pollen Active PIDF", String.format(Locale.US, "P=%.2f, I=%.2f, D=%.2f, F=%.2f",
                     ShooterConfig.POLLEN_PIDF_P, ShooterConfig.POLLEN_PIDF_I, ShooterConfig.POLLEN_PIDF_D, ShooterConfig.POLLEN_PIDF_F));
+            t.addData("🎛️ Pollen1 Active PIDF", String.format(Locale.US, "P=%.2f, I=%.2f, D=%.2f, F=%.2f",
+                    ShooterConfig.POLLEN1_PIDF_P, ShooterConfig.POLLEN1_PIDF_I, ShooterConfig.POLLEN1_PIDF_D, ShooterConfig.POLLEN1_PIDF_F));
             t.addData("🎛️ Nectar Active PIDF", String.format(Locale.US, "P=%.2f, I=%.2f, D=%.2f, F=%.2f",
                     ShooterConfig.NECTAR_PIDF_P, ShooterConfig.NECTAR_PIDF_I, ShooterConfig.NECTAR_PIDF_D, ShooterConfig.NECTAR_PIDF_F));
         }

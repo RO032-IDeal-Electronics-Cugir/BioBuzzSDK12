@@ -21,8 +21,8 @@ Flywheel-uri controlate pe viteză țintă în RPM, cu pitch reglat de servouri.
 - Distanță: `updateSpeedForDistance(inches)` / `updatePowerForDistance(inches)` — aplică regresia pătratică.
 - PIDF: `fetchDefaultPIDF()`, `updatePIDFCoefficients()` (aplică valorile custom doar dacă `ENABLE_CUSTOM_PIDF`).
 - Fișier: `loadCoefficientsFromJson()`, `saveCoefficientsToJson(...)` — scriere atomică `.tmp` → `.json`, cu `.bak`.
-- `periodic()` — dă viteză la toate cele trei motoare; `pollenMotor1` primește ținta calculată cu raportul de diametru.
-- `printTelemetry(telemetry, level)` — include RPM țintă și măsurat pentru `pollenMotor1`.
+- `periodic()` — scrie PIDF-ul, apoi dă direcția și viteza la toate cele trei motoare; `pollenMotor1` primește ținta calculată cu raportul de diametru (`POLLEN1_RATIO`).
+- `printTelemetry(telemetry, level)` — include RPM țintă și măsurat pentru `pollenMotor1`, plus `REV Default Pollen1 PIDF` și `Active Pollen1 PIDF`.
 
 ## Dependențe
 `ShooterConfig`, `TurretConfig` (limite de distanță), `DcMotorEx` `pollenMotor` / `pollenMotor1` / `nectarMotor`, servo `pitchServoPollen` / `pitchServoNectar`, `AppUtil` pentru calea fișierului.
@@ -34,6 +34,6 @@ Flywheel-uri controlate pe viteză țintă în RPM, cu pitch reglat de servouri.
 - Motoarele sunt `RUN_USING_ENCODER` cu `FLOAT`; `setVelocity` primește ticks/secundă, nu RPM.
 - `periodic()` apelează `updatePIDFCoefficients()` la fiecare ciclu (50 Hz). Coeficienții ar trebui scriși o singură dată, în constructor. Scrierea repetată poate reseta integrala și adaugă zgomot.
 - Formula regulatorului intern: `putere ≈ (P · eroare + F · v_țintă) / 32767`, cu viteza în ticks/s. Pentru viteza maximă reală V (ticks/s), F ≈ 32767 / V.
-- La 12.12.2026 bucla ține 2500 RPM cu P=100, F=21. Nu urca ținta peste ~3000 RPM până nu se repară frecarea mecanică.
+- La 12.12.2026 bucla ține 2500 RPM cu P=100, F=21. Valorile din cod acum (14.12.2026) sunt P=100, F=14 pe pollen, F=15 pe pollen1 și nectar. Nu urca ținta peste ~3000 RPM până nu se repară frecarea mecanică.
 - `isAtTargetRPM` verifică și `pollenMotor1`, cu ținta lui. Regresia întoarce RPM doar pentru roata mare; roata mică îl urmează prin `POLLEN1_RATIO`. Nu ai nevoie de al doilea set de coeficienți a, b, c.
 - După ce schimbi motorul sau diametrul roții, coeficienții vechi din JSON nu mai sunt valizi. Șterge CSV-ul și calibrează din nou (min. 3 distanțe separate de 8 in).

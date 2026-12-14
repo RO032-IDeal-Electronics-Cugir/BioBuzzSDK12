@@ -17,7 +17,7 @@ Regula echipei: după fiecare schimbare importantă în cod, se actualizează ș
 | `RobotOpMode.md` | Clasa de bază pentru TeleOp: creează `Robot` și rulează scheduler-ul Ivy. |
 | `DrivetrainSubsystem.md` | Mecanum, field/robot centric, Pedro Follower + Pinpoint. |
 | `IntakeSubsystem.md` | Intake + transfer + bara + opritor (gate). |
-| `ShooterSubsystem.md` | Două flywheel-uri (pollen/nectar) pe RPM + pitch servo + regresie din JSON. |
+| `ShooterSubsystem.md` | Două flywheel-uri (pollen/nectar) pe RPM + pitch servo + regresie din JSON. Pollen are două motoare: `pollenMotor` și `pollenMotor1` (raport 2.25). |
 | `TurretSubsystem.md` | Turelă cu CRServo, PD, auto-aim pe coș, alegere coș cu histerezis. |
 | `VisionSubsystem.md` | Limelight 3A, două pipeline-uri, filtru EMA. |
 | `ShootSalvoCommand.md` | Secvența de lansare în salvă (spin-up → gate → salvare). |
@@ -33,7 +33,7 @@ Regula echipei: după fiecare schimbare importantă în cod, se actualizează ș
 | `PolynomialRegression.md` | Fit pătratic (Cramer) + R², cerință de minim 3 grupuri de distanțe. |
 | `FindingBallConfig.md` | Constante PD/vision și geometria camerei. |
 | `IntakeConfig.md` | Puteri, timpi și poziții servo intake. |
-| `ShooterConfig.md` | PIDF hardware, limite RPM/pitch, coeficienți regresie, timpi salvă. |
+| `ShooterConfig.md` | PIDF hardware (inclusiv `POLLEN1_*`), limite RPM/pitch, coeficienți regresie, timpi salvă. |
 | `TurretConfig.md` | Coordonate coșuri, poziții de start, limite turelă, câștiguri PD. |
 | `Constants.md` | Configurația Pedro: Mecanum, Pinpoint, Foresight. |
 | `Tuning.md` | Tunere Pedro expuse în dashboard. |

@@ -14,18 +14,20 @@ OpMode-ul principal de meci. Conduce șasiul, controlează intake-ul, lansează 
 - `init_loop()`: L1 = RED, R1 = BLUE (schimbă și poziția de start), apoi telemetrie `INIT`.
 - `start()`: activează auto-aim pentru shooter și, dacă alianța nu e selectată, pune turela pe `LOCK_FORWARD`.
 - `loop()`:
-  - drive cu stick stânga + triggere, `share` comută modul;
-  - DPad sus/jos — bară intake;
-  - R1 (gamepad 2) — toggle salvă;
-  - fără salvă: L1/L2 = intake + opritor blocat; L1 (gamepad 1) = reverse scurt; Circle (gamepad 1) = reverse;
-  - turelă: Cross = AUTO_AIM, Pătrat = LOCK_FORWARD, Circle = MANUAL;
-  - în MANUAL: DPad stânga/dreapta mișcă turela; altfel DPad sus/jos schimbă RPM cu 100;
-  - Triunghi — `resetHeading()`.
+  - **Gamepad 1**: stick stânga = drive, L2 = rotire stânga, R2 = rotire dreapta, `share` comută modul field/robot centric;
+  - **Gamepad 1**: DPad sus = ridicare bară intake, DPad jos = coborâre bară intake;
+  - **Gamepad 1**: Cross = pornire/oprire intake (blochează opritorul), Triunghi = pornire/oprire reverse intake;
+  - **Gamepad 2**: R1 = shooting cu salvă (`toggleSalvo`), L2 = deschidere/închidere opritor salvă;
+  - **Gamepad 2**: Triunghi = turelă AUTO_AIM, Pătrat = turelă MANUAL, Circle = resetare turelă la 0 grade (encoder + țintă 0), Cross = LOCK_FORWARD;
+  - **Gamepad 2**: în MANUAL, stick dreapta mișcă turela; altfel DPad sus/jos schimbă RPM cu 100;
+  - **Gamepad 2**: L1 — `resetHeading()`.
 
 ## Dependențe
-`RobotOpMode`, `Robot`, `VisionAlignCommand`, `PDController`, `ShootSalvoCommand`, `TurretSubsystem`, `FindingBallConfig`, `TurretConfig`, `Alliance`.
+`RobotOpMode`, `Robot`, `VisionAlignCommand`, `PDController`, `ShootSalvoCommand`, `TurretSubsystem`, `IntakeSubsystem`, `FindingBallConfig`, `TurretConfig`, `Alliance`.
 
 ## Ce trebuie verificat la modificare
 - Alinierea pe bilă **nu** e activă în `loop()`; drivetrain-ul e condus direct. Programează `visionAlignCommand.build()` dacă vrei auto-align.
-- Ordinea de prioritate intake: salvă > L1/L2 > reverse scurt > reverse > stop.
+- Intake-ul nu ascultă comenzi în timpul salvei (`isSalvoRunning()`). După salvă, modul intake rămâne cel dinainte.
+- L2 de pe gamepad 2 are detecție de front (`gateTriggerPrevPressed`), ca un trigger ținut apăsat să nu comute opritorul de mai multe ori.
+- Circle (gamepad 2) resetează encoderul turelei la 0 pentru `getTurretAngleDeg()`. Poziția fizică a turelei trebuie să fie pe centru când apeși.
 - `updateTelemetry(MATCH)` e apelat la sfârșitul lui `loop()`.
