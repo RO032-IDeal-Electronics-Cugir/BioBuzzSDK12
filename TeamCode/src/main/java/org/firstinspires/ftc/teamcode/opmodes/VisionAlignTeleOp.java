@@ -141,7 +141,7 @@ public class VisionAlignTeleOp extends RobotOpMode {
         }
         gateTriggerPrevPressed = gateTriggerPressed;
 
-        // Gamepad 1 - Cross: pornire/oprire intake; Triunghi: pornire/oprire reverse intake
+        // Gamepad 1 - Cross: pornire/oprire intake; Triunghi: colectare flori (bara jos + intake pornit / oprit)
         if (!ShootSalvoCommand.isSalvoRunning()) {
             if (gamepad1.crossWasPressed()) {
                 if (robot.intake.getMode() == IntakeSubsystem.Mode.ON) {
@@ -152,10 +152,11 @@ public class VisionAlignTeleOp extends RobotOpMode {
                 }
             }
             if (gamepad1.triangleWasPressed()) {
-                if (robot.intake.getMode() == IntakeSubsystem.Mode.REVERSE) {
-                    robot.intake.stop();
+                if (robot.intake.getMode() == IntakeSubsystem.Mode.ON) {
+                    robot.intake.collectFlowerOFF();
                 } else {
-                    robot.intake.reverse();
+                    robot.intake.collectFlowerON();
+                    robot.intake.blockStopper();
                 }
             }
         }

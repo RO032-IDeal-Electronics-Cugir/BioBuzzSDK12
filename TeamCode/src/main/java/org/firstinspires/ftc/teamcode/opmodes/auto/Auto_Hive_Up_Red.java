@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes.auto;
 
 import static com.pedropathing.api.Paths.curve;
+import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
@@ -74,16 +75,16 @@ public class Auto_Hive_Up_Red extends LinearOpMode {
         Path toShootHiveBack = curve(COLLECT_CORNER_POSE, SHOOT_HIVE_BACK_CONTROL_POSE, SHOOT_HIVE_BACK_POSE)
                 .constant(COLLECT_CORNER_POSE.heading());
 
-        Path toFlowerHive = curve(SHOOT_HIVE_BACK_POSE, FLOWER_HIVE_POSE)
+        Path toFlowerHive = line(SHOOT_HIVE_BACK_POSE, FLOWER_HIVE_POSE)
                 .constant(SHOOT_HIVE_BACK_POSE.heading());
 
         Path toFlowerSide = curve(SHOOT_HIVE_BACK_POSE, FLOWER_SIDE_CONTROL_POSE, FLOWER_SIDE_POSE)
                 .constant(SHOOT_HIVE_BACK_POSE.heading());
 
-        Path toShootHiveFront = curve(FLOWER_SIDE_POSE, SHOOT_HIVE_FRONT_POSE)
+        Path toShootHiveFront = line(FLOWER_SIDE_POSE, SHOOT_HIVE_FRONT_POSE)
                 .constant(FLOWER_SIDE_POSE.heading());
 
-        Path toPark = curve(SHOOT_HIVE_FRONT_POSE, PARK_POSE)
+        Path toPark = line(SHOOT_HIVE_FRONT_POSE, PARK_POSE)
                 .constant(SHOOT_HIVE_FRONT_POSE.heading());
 
         telemetry.addData("Selected Alliance", robot.getAlliance());
@@ -119,8 +120,7 @@ public class Auto_Hive_Up_Red extends LinearOpMode {
                 ShootSalvoCommand.getSalvoCommand(robot),
 
                 parallel(
-                        instant(() -> robot.intake.lowerBar()),
-                        instant(() -> robot.intake.on()),
+                        instant(() -> robot.intake.collectFlowerON()),
                         follow(follower, toFlowerHive)
                 ),
                 instant(() -> waitMs(2000)),
@@ -130,16 +130,14 @@ public class Auto_Hive_Up_Red extends LinearOpMode {
                                 waitUntil(() -> robot.turret.isAimed(AIM_TOLERANCE_DEG)),
                                 waitMs(AIM_WAIT_MS)
                         ),
-                        instant(() -> robot.intake.stop()),
-                        instant(() -> robot.intake.raiseBar()),
+                        instant(() -> robot.intake.collectFlowerOFF()),
                         follow(follower, toShootHiveBack)
 
                 ),
                 ShootSalvoCommand.getSalvoCommand(robot),
 
                 parallel(
-                        instant(() -> robot.intake.on()),
-                        instant(() -> robot.intake.lowerBar()),
+                        instant(() -> robot.intake.collectFlowerON()),
                         follow(follower, toFlowerSide)
                 ),
                 instant(() -> waitMs(2000)),
@@ -149,8 +147,7 @@ public class Auto_Hive_Up_Red extends LinearOpMode {
                                 waitUntil(() -> robot.turret.isAimed(AIM_TOLERANCE_DEG)),
                                 waitMs(AIM_WAIT_MS)
                         ),
-                        instant(() -> robot.intake.raiseBar()),
-                        instant(() -> robot.intake.stop()),
+                        instant(() -> robot.intake.collectFlowerOFF()),
                         follow(follower,toShootHiveFront)
                 ),
                 instant(() -> ShootSalvoCommand.getSalvoCommand(robot)),

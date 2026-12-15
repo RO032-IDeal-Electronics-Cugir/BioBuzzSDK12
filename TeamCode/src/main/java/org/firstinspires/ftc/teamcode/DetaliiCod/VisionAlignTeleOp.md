@@ -16,7 +16,7 @@ OpMode-ul principal de meci. Conduce șasiul, controlează intake-ul, lansează 
 - `loop()`:
   - **Gamepad 1**: stick stânga = drive, L2 = rotire stânga, R2 = rotire dreapta, `share` comută modul field/robot centric;
   - **Gamepad 1**: DPad sus = ridicare bară intake, DPad jos = coborâre bară intake;
-  - **Gamepad 1**: Cross = pornire/oprire intake (blochează opritorul), Triunghi = pornire/oprire reverse intake;
+  - **Gamepad 1**: Cross = pornire/oprire intake (blochează opritorul), Triunghi = pornire/oprire colectare flori (`collectFlowerON` coboară bara și pornește intake-ul, `collectFlowerOFF` ridică bara și oprește intake-ul);
   - **Gamepad 1**: stick dreapta (Y) = intake manual, doar cât timp modul intake e `OFF` și nu rulează salva. Sus = trage înăuntru, jos = scoate. Deadzone 0.05. Când intake-ul e pornit din Cross/Triunghi, stick-ul e ignorat;
   - **Gamepad 2**: R1 = shooting cu salvă (`toggleSalvo`), L2 = deschidere/închidere opritor salvă;
   - **Gamepad 2**: Triunghi = turelă AUTO_AIM, Pătrat = turelă MANUAL, Circle = resetare turelă la 0 grade (encoder + țintă 0), Cross = LOCK_FORWARD;

@@ -72,6 +72,19 @@ public class IntakeSubsystem {
         manualPower = 0.0;
     }
 
+
+    public void collectFlowerON() {
+        mode = Mode.ON;
+        manualPower = 0.0;
+        lowerBar();
+    }
+
+    public void collectFlowerOFF() {
+        mode = Mode.OFF;
+        manualPower = 0.0;
+        raiseBar();
+    }
+
     public void reverse() {
         mode = Mode.REVERSE;
         manualPower = 0.0;
