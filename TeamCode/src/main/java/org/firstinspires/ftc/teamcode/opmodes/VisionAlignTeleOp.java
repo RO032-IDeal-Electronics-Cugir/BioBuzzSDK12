@@ -100,6 +100,7 @@ public class VisionAlignTeleOp extends RobotOpMode {
         double forward = -gamepad1.left_stick_y;
         double strafe = gamepad1.left_stick_x;
         double turn = gamepad1.right_trigger - gamepad1.left_trigger;
+        double manualIntake = gamepad1.right_stick_y;
 
         if (gamepad1.shareWasPressed()) {
             robot.drivetrain.toggleDriveMode();
@@ -112,6 +113,15 @@ public class VisionAlignTeleOp extends RobotOpMode {
             robot.intake.raiseBar();
         } else if (gamepad1.dpadDownWasPressed()) {
             robot.intake.lowerBar();
+        }
+
+        // Gamepad 1 - Stick dreapta: intake manual (sus = trage înăuntru, jos = scoate)
+        // Merge doar dacă intake-ul nu e pornit din butoane și nu rulează o salvă.
+        if (!ShootSalvoCommand.isSalvoRunning() && robot.intake.getMode() == IntakeSubsystem.Mode.OFF) {
+            double power = (Math.abs(manualIntake) > 0.05) ? -manualIntake : 0.0;
+            robot.intake.setManualPower(power);
+        } else {
+            robot.intake.setManualPower(0.0);
         }
 
         // Gamepad 2 - R1: Shooting cu salvă (pornire/oprire salva completă)

@@ -28,6 +28,7 @@ public class IntakeSubsystem {
 
     private Mode mode = Mode.OFF;
     private boolean slowMode = false;
+    private double manualPower = 0.0;
 
     public IntakeSubsystem(HardwareMap hardwareMap) {
         this(hardwareMap, null);
@@ -63,14 +64,25 @@ public class IntakeSubsystem {
 
     public void on() {
         mode = Mode.ON;
+        manualPower = 0.0;
     }
 
     public void stop() {
         mode = Mode.OFF;
+        manualPower = 0.0;
     }
 
     public void reverse() {
         mode = Mode.REVERSE;
+        manualPower = 0.0;
+    }
+
+    /**
+     * Putere manuală din joystick. Se aplică doar cât timp mode e OFF.
+     * Valoare între -1 și 1; 0 oprește motorul.
+     */
+    public void setManualPower(double power) {
+        manualPower = Math.max(-1.0, Math.min(1.0, power));
     }
 
     public void toggle() {
@@ -109,7 +121,7 @@ public class IntakeSubsystem {
                     break;
                 case OFF:
                 default:
-                    power = 0.0;
+                    power = manualPower;
                     break;
             }
 
