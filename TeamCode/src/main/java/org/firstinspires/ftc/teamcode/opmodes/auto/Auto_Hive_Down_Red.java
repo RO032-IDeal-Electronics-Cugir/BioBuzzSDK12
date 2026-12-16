@@ -28,9 +28,9 @@ public class Auto_Hive_Down_Red extends LinearOpMode {
 
     // Start: langa peretele rosu, heading 180 (cu spatele spre spectatori)
     private static final Pose START_POSE = new Pose(62.2, 134.8, Math.toRadians(180.0));
+    private static final Pose SHOOT_HIVE_BACK_POSE = new Pose(37.11, 111.71, Math.toRadians(270.0));
     private static final Pose FLOWER_HIVE_CONTROL_POSE = new Pose(51.03, 117.07, Math.toRadians(90.0));
     private static final Pose FLOWER_HIVE_POSE = new Pose(47.11, 129.61, Math.toRadians(90.0));
-    private static final Pose SHOOT_HIVE_BACK_POSE = new Pose(37.11, 111.71, Math.toRadians(270.0));
     private static final Pose FLOWER_SIDE_POSE = new Pose(13.14, 46.84, Math.toRadians(180.0));
     private static final Pose SHOOT_HIVE_FRONT_POSE = new Pose(40.34, 6.95, Math.toRadians(180.0));
     private static final Pose COLLECT_CORNER_CONTROL_POSE = new Pose(30.84, 9.38, Math.toRadians(180.0));
@@ -68,6 +68,9 @@ public class Auto_Hive_Down_Red extends LinearOpMode {
             follower.setPose(START_POSE);
         }
 
+        Path toPreload = line(START_POSE, SHOOT_HIVE_BACK_POSE)
+                .constant(START_POSE.heading());
+
         Path toFlowerHive = curve(START_POSE, FLOWER_HIVE_CONTROL_POSE, FLOWER_HIVE_POSE)
                 .constant(START_POSE.heading());
 
@@ -103,9 +106,12 @@ public class Auto_Hive_Down_Red extends LinearOpMode {
         robot.isAutoShooterAdjustmentEnabled = true;
 
         schedule(sequential(
-                race(
-                        waitUntil(() -> robot.turret.isAimed(AIM_TOLERANCE_DEG)),
-                        waitMs(AIM_WAIT_MS)
+                parallel(
+                        race(
+                                waitUntil(() -> robot.turret.isAimed(AIM_TOLERANCE_DEG)),
+                                waitMs(AIM_WAIT_MS)
+                        ),
+                        follow(follower, toPreload)
                 ),
                 ShootSalvoCommand.getSalvoCommand(robot),
 
