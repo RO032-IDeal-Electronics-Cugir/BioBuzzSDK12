@@ -1,6 +1,7 @@
 # IntakeConfig.java
 
 **Fișier:** `org/firstinspires/ftc/teamcode/configurables/IntakeConfig.java`
+**Actualizat:** 16.12.2026
 
 ## Rol
 Constante pentru intake: puteri, timpi și poziții servo. Se pot modifica live din Panels.
@@ -13,10 +14,10 @@ Constante pentru intake: puteri, timpi și poziții servo. Se pot modifica live 
 | `REVERSE_POWER` | -1.0 | Puterea la reverse. |
 | `SHORT_REVERSE_TIME_MS` | 150 | Durata `shortReverse()`. |
 | `REVERSE_TRANSFER_MOTOR` | false | Invertează motorul de transfer. |
-| `BAR_ZERO_POSITION` | 0.1735 | Bara ridicată. |
-| `BAR_COLLECT_POSITION` | 0.4725 | Bara coborâtă. |
-| `STOPPER_BLOCKED_POSITION` | 0.22 | Opritor blocat. |
-| `STOPPER_OPEN_POSITION` | 0.44 | Opritor deschis. |
+| `BAR_ZERO_POSITION` | 0.0285 | Bara ridicată (557 µs). |
+| `BAR_COLLECT_POSITION` | 0.367 | Bara coborâtă. |
+| `STOPPER_BLOCKED_POSITION` | 1.0 | Opritor blocat. |
+| `STOPPER_OPEN_POSITION` | 0.80 | Opritor deschis. |
 
 ## Dependențe
 Folosit de `IntakeSubsystem`, `ShootSalvoCommand`.

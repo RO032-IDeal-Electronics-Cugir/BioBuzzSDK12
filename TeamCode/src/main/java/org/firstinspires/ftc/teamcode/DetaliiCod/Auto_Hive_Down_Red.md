@@ -1,7 +1,7 @@
 # Auto_Hive_Down_Red.java
 
 **Fișier:** `org/firstinspires/ftc/teamcode/opmodes/auto/Auto_Hive_Down_Red.java`
-**Actualizat:** 15.12.2026
+**Actualizat:** 16.12.2026
 
 ## Rol
 Autonomie RED, varianta „Down”. Pornește din partea de sus a terenului, colectează flori, trage de 4 ori (preload, `ShootHiveBack`, `ShootHiveFront`, colț) și parchează. Turela stă pe `AUTO_AIM` tot timpul, pe coșul RED.
@@ -24,6 +24,7 @@ Autonomie RED, varianta „Down”. Pornește din partea de sus a terenului, col
 - În INIT: `Scheduler.reset()`, `new Robot(hardwareMap)`, `setAlliance(RED)`, turela pe `AUTO_AIM` cu `setOpModeActive(true)`, apoi cele șase `periodic()`.
 - `follower.setPose(START_POSE)`.
 - Rute:
+  - `toPreload`: `line(START, SHOOT_HIVE_BACK)` cu heading 180°.
   - `toFlowerHive`: `curve(START, FLOWER_HIVE_CONTROL, FLOWER_HIVE)` cu heading 180°.
   - `toShootHiveBack`: `line(FLOWER_HIVE, SHOOT_HIVE_BACK)` cu heading 180°.
   - `toFlowerSide`: `line(SHOOT_HIVE_BACK, FLOWER_SIDE)` cu heading 180°.
@@ -32,7 +33,7 @@ Autonomie RED, varianta „Down”. Pornește din partea de sus a terenului, col
   - `toShootHiveFront1`: `curve(COLLECT_CORNER, SHOOT_HIVE_FRONT_CONTROL, SHOOT_HIVE_FRONT)` cu heading 180°.
   - `toPark`: `line(SHOOT_HIVE_FRONT, PARK)` cu heading 180°.
 - După `waitForStart()`: `isAutoShooterAdjustmentEnabled = true`, apoi secvența:
-  1. așteaptă turela (`isAimed(2°)`) sau maxim 1500 ms, apoi salva (preload);
+  1. `toPreload` în paralel cu așteptarea turelei (`isAimed(2°)`) sau maxim 1500 ms, apoi salva (preload);
   2. `toFlowerHive` în paralel cu `intake.collectFlowerON()`, apoi pauză de 2000 ms;
   3. `toShootHiveBack` în paralel cu așteptarea turelei și `intake.collectFlowerOFF()`, apoi salva;
   4. `toFlowerSide` în paralel cu `intake.collectFlowerON()`, apoi pauză de 2000 ms;
@@ -52,5 +53,5 @@ Niciunul. Doar `runOpMode()`.
 - `@Autonomous(name = "Hive Down Red")`.
 - Alianța e fixă RED.
 - Heading-ul rutei vine din `.constant(...)` (radiani). `.constant(...)` ține heading-ul, nu îl schimbă la capătul rutei.
-- `instant(() -> waitMs(2000))` creează comanda, dar nu o programează — nu așteaptă 2 s. Pentru pauză reală, pune `waitMs(2000)` direct în secvență.
+- Nu împacheta `waitMs(...)` sau `ShootSalvoCommand.getSalvoCommand(robot)` în `instant(() -> ...)`. `instant` doar rulează un `Runnable`, deci nu așteaptă și nu pornește salva. Pune-le direct în secvență.
 - Nu are `finally` de oprire. La sfârșitul OpMode-ului FTC taie motoarele.

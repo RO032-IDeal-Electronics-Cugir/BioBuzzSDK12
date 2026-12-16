@@ -39,7 +39,7 @@ public class Auto_Hive_Down_Blue extends LinearOpMode {
     private static final Pose PARK_POSE = new Pose(131.92, 46.26, Math.toRadians(270.0));
 
     // Cat de aproape trebuie sa fie turela de coș inainte de a trage
-    private static final double AIM_TOLERANCE_DEG = 2.0;
+    private static final double AIM_TOLERANCE_DEG = 1.0;
     private static final long AIM_WAIT_MS = 1500;
 
     private Robot robot;
@@ -119,7 +119,7 @@ public class Auto_Hive_Down_Blue extends LinearOpMode {
                         instant(() -> robot.intake.collectFlowerON()),
                         follow(follower, toFlowerHive)
                 ),
-                instant(() -> waitMs(2000)),
+                waitMs(2000),
 
                 parallel(
                         race(
@@ -135,7 +135,7 @@ public class Auto_Hive_Down_Blue extends LinearOpMode {
                         instant(() -> robot.intake.collectFlowerON()),
                         follow(follower, toFlowerSide)
                 ),
-                instant(() -> waitMs(2000)),
+                waitMs(2000),
 
                 parallel(
                         race(
@@ -161,7 +161,7 @@ public class Auto_Hive_Down_Blue extends LinearOpMode {
                         follow(follower, toShootHiveFront1)
                 ),
                 ShootSalvoCommand.getSalvoCommand(robot),
-                instant(() -> waitMs(500)),
+                waitMs(500),
                 follow(follower, toPark)
         ));
 

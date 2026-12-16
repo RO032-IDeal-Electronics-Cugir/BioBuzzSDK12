@@ -1,6 +1,7 @@
 # ShooterConfig.java
 
 **Fișier:** `org/firstinspires/ftc/teamcode/configurables/ShooterConfig.java`
+**Actualizat:** 16.12.2026
 
 ## Rol
 Toate constantele shooter-ului: hardware, PIDF intern al motoarelor, limite, coeficienți de regresie și timpi pentru salvă.
@@ -10,8 +11,8 @@ Toate constantele shooter-ului: hardware, PIDF intern al motoarelor, limite, coe
 - **Al doilea motor pollen** (nume hardware `pollenMotor1`): `POLLEN1_ENABLED`, `POLLEN1_RATIO` (2.25), `POLLEN1_MOTOR_DIRECTION`, `POLLEN1_MOTOR_TICKS_PER_REV` (28.0), `POLLEN1_MIN_RPM`, `POLLEN1_MAX_RPM` (6000).
 - **PIDF REV Hub:** `ENABLE_CUSTOM_PIDF`, `POLLEN_PIDF_*` (P = 100, I = 0, D = 0, F = 14), `POLLEN1_PIDF_*` (P = 100, I = 0, D = 0, F = 15), `NECTAR_PIDF_*` (P = 50, I = 0, D = 0, F = 15).
 - **Regresie:** `POLLEN_RPM_A/B/C`, `POLLEN_PITCH_A/B/C`, `NECTAR_RPM_*`, `NECTAR_PITCH_*`. Se suprascriu din JSON la inițializare.
-- **Limite:** `MIN_RPM`, `MAX_RPM` (6000), `MIN_PITCH_POSITION` (0.535), `MAX_PITCH_POSITION` (0.865).
-- **Implicite:** `DEFAULT_POLLEN_RPM`, `DEFAULT_NECTAR_RPM` (2500), `DEFAULT_*_PITCH` (0.85), `TARGET_RPM`.
+- **Limite:** `MIN_RPM` (0), `MAX_RPM` (6000), `MIN_PITCH_POSITION` (0.740), `MAX_PITCH_POSITION` (0.945).
+- **Implicite:** `DEFAULT_POLLEN_RPM`, `DEFAULT_NECTAR_RPM` (2500), `DEFAULT_POLLEN_PITCH` (0.946), `DEFAULT_NECTAR_PITCH` (0.85), `TARGET_RPM` (2500).
 - **Salvă:** `RPM_TOLERANCE_RPM` (250), `MAX_SPINUP_WAIT_MS` (4000), `SALVO_DURATION_MS` (5000).
 - **Stare:** `COEFFICIENTS_SOURCE` — text despre sursa coeficienților.
 

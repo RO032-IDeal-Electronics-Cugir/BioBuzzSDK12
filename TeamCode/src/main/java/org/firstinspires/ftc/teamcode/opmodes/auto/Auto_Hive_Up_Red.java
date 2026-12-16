@@ -27,8 +27,8 @@ import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 public class Auto_Hive_Up_Red extends LinearOpMode {
 
     // Start: langa peretele rosu, heading 180 (cu spatele spre spectatori)
-    private static final Pose START_POSE = new Pose(58.0, 8.0, Math.toRadians(180.0));
-    private static final Pose SHOOT_HIVE_FRONT_POSE = new Pose(38.27, 31.77, Math.toRadians(90.0));
+    private static final Pose START_POSE = new Pose(58.0, 8.0, Math.toRadians(180.0));  
+    private static final Pose SHOOT_HIVE_FRONT_POSE = new Pose(58.0, 19.7, Math.toRadians(180.0));
     private static final Pose COLLECT_CORNER_CONTROL_POSE = new Pose(30.84, 9.38, Math.toRadians(180.0));
     private static final Pose COLLECT_CORNER_POSE = new Pose(7.46, 6.91, Math.toRadians(180.0));
     private static final Pose SHOOT_HIVE_BACK_CONTROL_POSE = new Pose(31.88, 103.96, Math.toRadians(180.0));
@@ -39,7 +39,7 @@ public class Auto_Hive_Up_Red extends LinearOpMode {
     private static final Pose PARK_POSE = new Pose(8.34, 94.99, Math.toRadians(90.0));
 
     // Cat de aproape trebuie sa fie turela de coș inainte de a trage
-    private static final double AIM_TOLERANCE_DEG = 2.0;
+    private static final double AIM_TOLERANCE_DEG = 1.0;
     private static final long AIM_WAIT_MS = 1500;
 
     private Robot robot;
@@ -108,8 +108,8 @@ public class Auto_Hive_Up_Red extends LinearOpMode {
                         ),
                         follow(follower, toPreload)
                 ),
-                ShootSalvoCommand.getSalvoCommand(robot),
-                parallel(
+                ShootSalvoCommand.getSalvoCommand(robot)
+                /*parallel(
                         follow(follower, toCollectCorner),
                         instant(() -> robot.intake.on())
                 ),
@@ -128,7 +128,7 @@ public class Auto_Hive_Up_Red extends LinearOpMode {
                         instant(() -> robot.intake.collectFlowerON()),
                         follow(follower, toFlowerHive)
                 ),
-                instant(() -> waitMs(2000)),
+                waitMs(2000),
 
                 parallel(
                         race(
@@ -145,7 +145,7 @@ public class Auto_Hive_Up_Red extends LinearOpMode {
                         instant(() -> robot.intake.collectFlowerON()),
                         follow(follower, toFlowerSide)
                 ),
-                instant(() -> waitMs(2000)),
+                waitMs(2000),
 
                 parallel(
                         race(
@@ -155,11 +155,11 @@ public class Auto_Hive_Up_Red extends LinearOpMode {
                         instant(() -> robot.intake.collectFlowerOFF()),
                         follow(follower,toShootHiveFront)
                 ),
-                instant(() -> ShootSalvoCommand.getSalvoCommand(robot)),
+                ShootSalvoCommand.getSalvoCommand(robot),
                 waitMs(500),
                 follow(follower, toPark)
 
-        ));
+       */ ));
 
         while (opModeIsActive()) {
             Scheduler.execute();

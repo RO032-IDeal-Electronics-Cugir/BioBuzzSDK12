@@ -1,7 +1,7 @@
 # Auto_Hive_Up_Red.java
 
 **Fișier:** `org/firstinspires/ftc/teamcode/opmodes/auto/Auto_Hive_Up_Red.java`
-**Actualizat:** 15.12.2026
+**Actualizat:** 16.12.2026
 
 ## Rol
 Autonomie RED, varianta „Up”. Trage preloadul, colectează flori din colț și din lateral, trage din 3 poziții (`ShootHiveBack`, colț, `ShootHiveFront`) și parchează. Turela stă pe `AUTO_AIM` tot timpul, adică țintește coșul RED al alianței.
@@ -24,20 +24,21 @@ Autonomie RED, varianta „Up”. Trage preloadul, colectează flori din colț �
 - În INIT: `Scheduler.reset()`, `new Robot(hardwareMap)`, `setAlliance(RED)`, turela pe `AUTO_AIM` cu `setOpModeActive(true)`, apoi se programează cele șase `periodic()`.
 - `follower.setPose(START_POSE)`.
 - Rute:
-  - `toCollectCorner`: `curve(START, COLLECT_CORNER_CONTROL, COLLECT_CORNER)` cu heading 180°.
+  - `toPreload`: `line(START, SHOOT_HIVE_FRONT)` cu heading 180°.
+  - `toCollectCorner`: `curve(SHOOT_HIVE_FRONT, COLLECT_CORNER_CONTROL, COLLECT_CORNER)` cu heading 180°.
   - `toShootHiveBack`: `curve(COLLECT_CORNER, SHOOT_HIVE_BACK_CONTROL, SHOOT_HIVE_BACK)` cu heading 180°.
   - `toFlowerHive`: `line(SHOOT_HIVE_BACK, FLOWER_HIVE)` cu heading 180°.
   - `toFlowerSide`: `curve(SHOOT_HIVE_BACK, FLOWER_SIDE_CONTROL, FLOWER_SIDE)` cu heading 180°.
   - `toShootHiveFront`: `line(FLOWER_SIDE, SHOOT_HIVE_FRONT)` cu heading 180°.
   - `toPark`: `line(SHOOT_HIVE_FRONT, PARK)` cu heading 180°.
 - După `waitForStart()`: `isAutoShooterAdjustmentEnabled = true`, apoi secvența:
-  1. așteaptă turela (`isAimed(2°)`) sau maxim 1500 ms, apoi salva (preload);
+  1. `toPreload` în paralel cu așteptarea turelei (`isAimed(2°)`) sau maxim 1500 ms, apoi salva (preload);
   2. `toCollectCorner` în paralel cu `intake.on()`;
   3. `toShootHiveBack` în paralel cu așteptarea turelei și `intake.stop()`, apoi salva;
   4. `toFlowerHive` în paralel cu `intake.collectFlowerON()` (bara jos), apoi pauză de 2000 ms;
   5. `toShootHiveBack` în paralel cu așteptarea turelei și `intake.collectFlowerOFF()` (bara sus), apoi salva;
   6. `toFlowerSide` în paralel cu `intake.collectFlowerON()`, apoi pauză de 2000 ms;
-  7. `toShootHiveFront` în paralel cu așteptarea turelei și `intake.collectFlowerOFF()`, apoi salva și `waitMs(500)`;
+  7. `toShootHiveFront` în paralel cu așteptarea turelei și `intake.collectFlowerOFF()`, apoi salva (`ShootSalvoCommand.getSalvoCommand(robot)` direct în șir), apoi `waitMs(500)`;
   8. `toPark`.
 - Bucla finală doar apelează `Scheduler.execute()`.
 
@@ -52,6 +53,5 @@ Niciunul. Doar `runOpMode()`.
 - Alianța e fixă RED. Nu adăuga selectare din gamepad.
 - Heading-ul fiecărei rute vine din `.constant(...)`; `.constant(...)` cere radiani.
 - `curve(start, control, end)` cere cel puțin 3 `Pose`; mijlocul e punct de control, nu punct de trecere.
-- `instant(() -> waitMs(2000))` creează comanda, dar nu o programează — nu așteaptă 2 s. Pentru pauză reală, pune `waitMs(2000)` direct în secvență.
-- `instant(() -> ShootSalvoCommand.getSalvoCommand(robot))` doar construiește salva, nu o rulează. Pentru a trage acolo, pune `ShootSalvoCommand.getSalvoCommand(robot)` direct în secvență.
+- Nu împacheta `waitMs(...)` sau `ShootSalvoCommand.getSalvoCommand(robot)` în `instant(() -> ...)`. `instant` doar rulează un `Runnable`, deci nu așteaptă și nu pornește salva. Pune-le direct în secvență.
 - Nu are `finally` de oprire. La sfârșitul OpMode-ului FTC taie motoarele.
