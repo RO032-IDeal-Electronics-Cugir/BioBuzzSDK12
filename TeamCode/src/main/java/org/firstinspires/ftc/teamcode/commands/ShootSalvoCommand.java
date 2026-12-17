@@ -24,17 +24,30 @@ public class ShootSalvoCommand {
      */
     public static Command getSalvoCommand(Robot robot) {
         return sequential(
+                // 1. Eșalonare Spin-up Flywheel 1 (pollenMotor)
                 instant(() -> {
-                    robot.shooter.turnOn();
+                    robot.shooter.turnOnPollenPrimary();
                     robot.intake.blockStopper();
                     robot.intake.stop();
                 }),
+                waitMs(100),
+                // 2. Eșalonare Spin-up Flywheel 2 (pollenMotor1)
+                instant(() -> {
+                    robot.shooter.turnOnPollenSecondary();
+                }),
+                // 3. Așteptare până când shooter-ul ajunge la RPM țintă (sau timeout)
                 race(
                         waitUntil(() -> robot.shooter.isAtTargetRPM(ShooterConfig.RPM_TOLERANCE_RPM)),
                         waitMs(ShooterConfig.MAX_SPINUP_WAIT_MS)
                 ),
+                // 4. Eșalonare Alimentare Stage 1: Deschide opritorul și pornește DOAR transferMotor
                 instant(() -> {
                     robot.intake.openStopper();
+                    robot.intake.startTransferOnly();
+                }),
+                waitMs(100),
+                // 5. Eșalonare Alimentare Stage 2: Pornește și intakeMotor (Full Feed)
+                instant(() -> {
                     robot.intake.on();
                 }),
                 waitMs(ShooterConfig.SALVO_DURATION_MS),

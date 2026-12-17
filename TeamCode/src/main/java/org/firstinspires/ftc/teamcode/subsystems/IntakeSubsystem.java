@@ -114,10 +114,22 @@ public class IntakeSubsystem {
         slowMode = false;
     }
 
+    public void startTransferOnly() {
+        mode = Mode.TRANSFER_ONLY;
+        manualPower = 0.0;
+    }
+
+    public void startIntakeOnly() {
+        mode = Mode.INTAKE_ONLY;
+        manualPower = 0.0;
+    }
+
     public Command shortReverse() {
         return sequential(
                 instant(this::reverse),
                 waitMs(IntakeConfig.SHORT_REVERSE_TIME_MS),
+                instant(this::stop),
+                waitMs(40),
                 instant(this::on)
         );
     }
@@ -128,17 +140,28 @@ public class IntakeSubsystem {
             switch (mode) {
                 case ON:
                     power = slowMode ? IntakeConfig.SLOW_POWER : IntakeConfig.FAST_POWER;
+                    setPower(power);
+                    break;
+                case TRANSFER_ONLY:
+                    power = slowMode ? IntakeConfig.SLOW_POWER : IntakeConfig.FAST_POWER;
+                    intakeMotor.setPower(0.0);
+                    transferMotor.setPower(IntakeConfig.REVERSE_TRANSFER_MOTOR ? -power : power);
+                    break;
+                case INTAKE_ONLY:
+                    power = slowMode ? IntakeConfig.SLOW_POWER : IntakeConfig.FAST_POWER;
+                    intakeMotor.setPower(power);
+                    transferMotor.setPower(0.0);
                     break;
                 case REVERSE:
                     power = IntakeConfig.REVERSE_POWER;
+                    setPower(power);
                     break;
                 case OFF:
                 default:
                     power = manualPower;
+                    setPower(power);
                     break;
             }
-
-            setPower(power);
         });
     }
 
@@ -190,6 +213,8 @@ public class IntakeSubsystem {
     public enum Mode {
         ON,
         OFF,
-        REVERSE
+        REVERSE,
+        TRANSFER_ONLY,
+        INTAKE_ONLY
     }
 }

@@ -46,7 +46,12 @@ public class ShooterSubsystem {
 
     private Telemetry telemetry;
     private boolean isPollenRunning = false;
+    private boolean isPollen1Running = false;
     private boolean isNectarRunning = false;
+
+    private double appliedPollenP = -1, appliedPollenI = -1, appliedPollenD = -1, appliedPollenF = -1;
+    private double appliedPollen1P = -1, appliedPollen1I = -1, appliedPollen1D = -1, appliedPollen1F = -1;
+    private double appliedNectarP = -1, appliedNectarI = -1, appliedNectarD = -1, appliedNectarF = -1;
 
     public ShooterSubsystem(HardwareMap hardwareMap) {
         this(hardwareMap, null);
@@ -162,24 +167,17 @@ public class ShooterSubsystem {
         double pollenRpmMeasured = getPollenCurrentRPM();
         double nectarRpmMeasured = getNectarCurrentRPM();
 
-        // Dacă un motor este pornit în cod dar e neconectat fizic (0 RPM) în timp ce celălalt se învârte, îl ignorăm
-        boolean ignorePollen = isPollenRunning && pollenRpmMeasured == 0.0 && nectarRpmMeasured > 50.0;
-        boolean ignoreNectar = isNectarRunning && nectarRpmMeasured == 0.0 && pollenRpmMeasured > 50.0;
+        boolean pollenReady = !isPollenRunning || pollenMotor == null || Math.abs(pollenRpmMeasured - pollenRPM) <= tolerance;
+        boolean nectarReady = !isNectarRunning || nectarMotor == null || Math.abs(nectarRpmMeasured - nectarRPM) <= tolerance;
 
-        boolean pollenReady = !isPollenRunning || pollenMotor == null || ignorePollen || Math.abs(pollenRpmMeasured - pollenRPM) <= tolerance;
-        boolean nectarReady = !isNectarRunning || nectarMotor == null || ignoreNectar || Math.abs(nectarRpmMeasured - nectarRPM) <= tolerance;
-
-        // Al doilea motor pollen se verifică separat, cu ținta lui (RPM * raport de diametru)
         double pollen1RpmMeasured = getPollen1CurrentRPM();
         double pollen1TargetRpm = getPollen1TargetRPM();
-        boolean poll1Running = isPollenRunning && pollenMotor1 != null;
-        boolean ignorePollen1 = poll1Running && pollen1RpmMeasured == 0.0
-                && (pollenRpmMeasured > 50.0 || nectarRpmMeasured > 50.0);
-        boolean pollen1Ready = !poll1Running || ignorePollen1 || Math.abs(pollen1RpmMeasured - pollen1TargetRpm) <= tolerance;
+        boolean poll1Running = isPollen1Running && pollenMotor1 != null;
+        boolean pollen1Ready = !poll1Running || Math.abs(pollen1RpmMeasured - pollen1TargetRpm) <= tolerance;
 
-        boolean hasActiveMotor = (isPollenRunning && pollenMotor != null && !ignorePollen)
-                              || (poll1Running && !ignorePollen1)
-                              || (isNectarRunning && nectarMotor != null && !ignoreNectar);
+        boolean hasActiveMotor = (isPollenRunning && pollenMotor != null)
+                              || (poll1Running)
+                              || (isNectarRunning && nectarMotor != null);
 
         return hasActiveMotor && pollenReady && pollen1Ready && nectarReady;
     }
@@ -455,24 +453,48 @@ public class ShooterSubsystem {
         setNectarPitchPosition(nectarPitchPosition + delta);
     }
 
+    public void turnOnPollenPrimary() {
+        isPollenRunning = true;
+    }
+
+    public void turnOnPollenSecondary() {
+        isPollen1Running = true;
+    }
+
     public void turnOnPollen() {
         isPollenRunning = true;
+        isPollen1Running = true;
     }
 
     public void turnOffPollen() {
         isPollenRunning = false;
+        isPollen1Running = false;
     }
 
     public void togglePollen() {
-        isPollenRunning = !isPollenRunning;
+        if (isPollenRunning || isPollen1Running) {
+            turnOffPollen();
+        } else {
+            turnOnPollen();
+        }
     }
 
     public boolean isPollenRunning() {
+        return isPollenRunning || isPollen1Running;
+    }
+
+    public boolean isPollenPrimaryRunning() {
         return isPollenRunning;
     }
 
+    public boolean isPollenSecondaryRunning() {
+        return isPollen1Running;
+    }
+
     public void turnOnNectar() {
-        isNectarRunning = true;
+        if (nectarMotor != null) {
+            isNectarRunning = true;
+        }
     }
 
     public void turnOffNectar() {
@@ -480,7 +502,9 @@ public class ShooterSubsystem {
     }
 
     public void toggleNectar() {
-        isNectarRunning = !isNectarRunning;
+        if (nectarMotor != null) {
+            isNectarRunning = !isNectarRunning;
+        }
     }
 
     public boolean isNectarRunning() {
@@ -488,13 +512,13 @@ public class ShooterSubsystem {
     }
 
     public void turnOn() {
-        isPollenRunning = true;
-        isNectarRunning = true;
+        turnOnPollen();
+        turnOnNectar();
     }
 
     public void turnOff() {
-        isPollenRunning = false;
-        isNectarRunning = false;
+        turnOffPollen();
+        turnOffNectar();
     }
 
     public void stop() {
@@ -502,7 +526,7 @@ public class ShooterSubsystem {
     }
 
     public void toggle() {
-        if (isPollenRunning || isNectarRunning) {
+        if (isRunning()) {
             turnOff();
         } else {
             turnOn();
@@ -510,7 +534,7 @@ public class ShooterSubsystem {
     }
 
     public boolean isRunning() {
-        return isPollenRunning || isNectarRunning;
+        return isPollenRunning() || isNectarRunning();
     }
 
     public void increaseRPM(double delta) {
@@ -585,31 +609,61 @@ public class ShooterSubsystem {
     public void updatePIDFCoefficients() {
         if (!ShooterConfig.ENABLE_CUSTOM_PIDF) return;
 
-        if (pollenMotor != null) {
+        if (pollenMotor != null && (
+                appliedPollenP != ShooterConfig.POLLEN_PIDF_P ||
+                appliedPollenI != ShooterConfig.POLLEN_PIDF_I ||
+                appliedPollenD != ShooterConfig.POLLEN_PIDF_D ||
+                appliedPollenF != ShooterConfig.POLLEN_PIDF_F)) {
+
             pollenMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(
                     ShooterConfig.POLLEN_PIDF_P,
                     ShooterConfig.POLLEN_PIDF_I,
                     ShooterConfig.POLLEN_PIDF_D,
                     ShooterConfig.POLLEN_PIDF_F
             ));
+
+            appliedPollenP = ShooterConfig.POLLEN_PIDF_P;
+            appliedPollenI = ShooterConfig.POLLEN_PIDF_I;
+            appliedPollenD = ShooterConfig.POLLEN_PIDF_D;
+            appliedPollenF = ShooterConfig.POLLEN_PIDF_F;
         }
 
-        if (pollenMotor1 != null) {
+        if (pollenMotor1 != null && (
+                appliedPollen1P != ShooterConfig.POLLEN1_PIDF_P ||
+                appliedPollen1I != ShooterConfig.POLLEN1_PIDF_I ||
+                appliedPollen1D != ShooterConfig.POLLEN1_PIDF_D ||
+                appliedPollen1F != ShooterConfig.POLLEN1_PIDF_F)) {
+
             pollenMotor1.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(
                     ShooterConfig.POLLEN1_PIDF_P,
                     ShooterConfig.POLLEN1_PIDF_I,
                     ShooterConfig.POLLEN1_PIDF_D,
                     ShooterConfig.POLLEN1_PIDF_F
             ));
+
+            appliedPollen1P = ShooterConfig.POLLEN1_PIDF_P;
+            appliedPollen1I = ShooterConfig.POLLEN1_PIDF_I;
+            appliedPollen1D = ShooterConfig.POLLEN1_PIDF_D;
+            appliedPollen1F = ShooterConfig.POLLEN1_PIDF_F;
         }
 
-        if (nectarMotor != null) {
+        if (nectarMotor != null && (
+                appliedNectarP != ShooterConfig.NECTAR_PIDF_P ||
+                appliedNectarI != ShooterConfig.NECTAR_PIDF_I ||
+                appliedNectarD != ShooterConfig.NECTAR_PIDF_D ||
+                appliedNectarF != ShooterConfig.NECTAR_PIDF_F)) {
+
             nectarMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(
                     ShooterConfig.NECTAR_PIDF_P,
                     ShooterConfig.NECTAR_PIDF_I,
                     ShooterConfig.NECTAR_PIDF_D,
                     ShooterConfig.NECTAR_PIDF_F
             ));
+
+            appliedNectarP = ShooterConfig.NECTAR_PIDF_P;
+            appliedNectarI = ShooterConfig.NECTAR_PIDF_I;
+            appliedNectarD = ShooterConfig.NECTAR_PIDF_D;
+            appliedNectarF = ShooterConfig.NECTAR_PIDF_F;
         }
     }
 
@@ -618,17 +672,14 @@ public class ShooterSubsystem {
             updatePIDFCoefficients();
 
             if (pollenMotor != null) {
-                pollenMotor.setDirection(ShooterConfig.POLLEN_MOTOR_DIRECTION);
                 double targetTicks = isPollenRunning ? rpmToTicksPerSec(pollenRPM) : 0.0;
                 pollenMotor.setVelocity(targetTicks);
             }
             if (pollenMotor1 != null) {
-                pollenMotor1.setDirection(ShooterConfig.POLLEN1_MOTOR_DIRECTION);
-                double targetTicks = isPollenRunning ? pollen1RpmToTicksPerSec(getPollen1TargetRPM()) : 0.0;
+                double targetTicks = isPollen1Running ? pollen1RpmToTicksPerSec(getPollen1TargetRPM()) : 0.0;
                 pollenMotor1.setVelocity(targetTicks);
             }
             if (nectarMotor != null) {
-                nectarMotor.setDirection(ShooterConfig.NECTAR_MOTOR_DIRECTION);
                 double targetTicks = isNectarRunning ? rpmToTicksPerSec(nectarRPM) : 0.0;
                 nectarMotor.setVelocity(targetTicks);
             }
