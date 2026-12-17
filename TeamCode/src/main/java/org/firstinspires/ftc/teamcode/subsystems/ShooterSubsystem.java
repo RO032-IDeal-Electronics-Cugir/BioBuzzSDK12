@@ -176,8 +176,8 @@ public class ShooterSubsystem {
         boolean pollen1Ready = !poll1Running || Math.abs(pollen1RpmMeasured - pollen1TargetRpm) <= tolerance;
 
         boolean hasActiveMotor = (isPollenRunning && pollenMotor != null)
-                              || (poll1Running)
-                              || (isNectarRunning && nectarMotor != null);
+                || (poll1Running)
+                || (isNectarRunning && nectarMotor != null);
 
         return hasActiveMotor && pollenReady && pollen1Ready && nectarReady;
     }
@@ -235,7 +235,7 @@ public class ShooterSubsystem {
             ShooterConfig.NECTAR_PITCH_C = json.optDouble("nectar_pitch_c", ShooterConfig.NECTAR_PITCH_C);
 
             boolean validFinite = Double.isFinite(ShooterConfig.POLLEN_RPM_A) && Double.isFinite(ShooterConfig.POLLEN_PITCH_A) &&
-                                 Double.isFinite(ShooterConfig.NECTAR_RPM_A) && Double.isFinite(ShooterConfig.NECTAR_PITCH_A);
+                    Double.isFinite(ShooterConfig.NECTAR_RPM_A) && Double.isFinite(ShooterConfig.NECTAR_PITCH_A);
 
             if (hasRpmKeys && validFinite) {
                 ShooterConfig.COEFFICIENTS_SOURCE = isRecovered
@@ -364,7 +364,13 @@ public class ShooterSubsystem {
     }
 
     public void setPollenRPM(double rpm) {
-        this.pollenRPM = Math.max(ShooterConfig.MIN_RPM, Math.min(ShooterConfig.MAX_RPM, rpm));
+        // Daca al doilea motor e activ, grupul nu poate depasi POLLEN1_MAX_RPM / POLLEN1_RATIO,
+        // altfel rotile se invart cu viteze de suprafata diferite si bila deviaza.
+        double maxGroupRpm = ShooterConfig.MAX_RPM;
+        if (ShooterConfig.POLLEN1_ENABLED && ShooterConfig.POLLEN1_RATIO > 0.0) {
+            maxGroupRpm = Math.min(maxGroupRpm, ShooterConfig.POLLEN1_MAX_RPM / ShooterConfig.POLLEN1_RATIO);
+        }
+        this.pollenRPM = Math.max(ShooterConfig.MIN_RPM, Math.min(maxGroupRpm, rpm));
         ShooterConfig.TARGET_RPM = this.pollenRPM;
     }
 
@@ -559,7 +565,7 @@ public class ShooterSubsystem {
 
     public void updateSpeedForDistance(double distanceInches) {
         double d = Math.max(org.firstinspires.ftc.teamcode.configurables.TurretConfig.MIN_DISTANCE_INCHES,
-                   Math.min(org.firstinspires.ftc.teamcode.configurables.TurretConfig.MAX_DISTANCE_INCHES, distanceInches));
+                Math.min(org.firstinspires.ftc.teamcode.configurables.TurretConfig.MAX_DISTANCE_INCHES, distanceInches));
 
         double calculatedPollenRPM = ShooterConfig.POLLEN_RPM_A * d * d + ShooterConfig.POLLEN_RPM_B * d + ShooterConfig.POLLEN_RPM_C;
         double calculatedPollenPitch = ShooterConfig.POLLEN_PITCH_A * d * d + ShooterConfig.POLLEN_PITCH_B * d + ShooterConfig.POLLEN_PITCH_C;
@@ -611,9 +617,9 @@ public class ShooterSubsystem {
 
         if (pollenMotor != null && (
                 appliedPollenP != ShooterConfig.POLLEN_PIDF_P ||
-                appliedPollenI != ShooterConfig.POLLEN_PIDF_I ||
-                appliedPollenD != ShooterConfig.POLLEN_PIDF_D ||
-                appliedPollenF != ShooterConfig.POLLEN_PIDF_F)) {
+                        appliedPollenI != ShooterConfig.POLLEN_PIDF_I ||
+                        appliedPollenD != ShooterConfig.POLLEN_PIDF_D ||
+                        appliedPollenF != ShooterConfig.POLLEN_PIDF_F)) {
 
             pollenMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(
                     ShooterConfig.POLLEN_PIDF_P,
@@ -630,9 +636,9 @@ public class ShooterSubsystem {
 
         if (pollenMotor1 != null && (
                 appliedPollen1P != ShooterConfig.POLLEN1_PIDF_P ||
-                appliedPollen1I != ShooterConfig.POLLEN1_PIDF_I ||
-                appliedPollen1D != ShooterConfig.POLLEN1_PIDF_D ||
-                appliedPollen1F != ShooterConfig.POLLEN1_PIDF_F)) {
+                        appliedPollen1I != ShooterConfig.POLLEN1_PIDF_I ||
+                        appliedPollen1D != ShooterConfig.POLLEN1_PIDF_D ||
+                        appliedPollen1F != ShooterConfig.POLLEN1_PIDF_F)) {
 
             pollenMotor1.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(
                     ShooterConfig.POLLEN1_PIDF_P,
@@ -649,9 +655,9 @@ public class ShooterSubsystem {
 
         if (nectarMotor != null && (
                 appliedNectarP != ShooterConfig.NECTAR_PIDF_P ||
-                appliedNectarI != ShooterConfig.NECTAR_PIDF_I ||
-                appliedNectarD != ShooterConfig.NECTAR_PIDF_D ||
-                appliedNectarF != ShooterConfig.NECTAR_PIDF_F)) {
+                        appliedNectarI != ShooterConfig.NECTAR_PIDF_I ||
+                        appliedNectarD != ShooterConfig.NECTAR_PIDF_D ||
+                        appliedNectarF != ShooterConfig.NECTAR_PIDF_F)) {
 
             nectarMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(
                     ShooterConfig.NECTAR_PIDF_P,

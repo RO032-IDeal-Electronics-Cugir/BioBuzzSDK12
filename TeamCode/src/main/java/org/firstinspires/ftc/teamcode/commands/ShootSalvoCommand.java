@@ -30,7 +30,7 @@ public class ShootSalvoCommand {
                     robot.intake.blockStopper();
                     robot.intake.stop();
                 }),
-                waitMs(100),
+                waitMs(250),
                 // 2. Eșalonare Spin-up Flywheel 2 (pollenMotor1)
                 instant(() -> {
                     robot.shooter.turnOnPollenSecondary();
@@ -45,7 +45,7 @@ public class ShootSalvoCommand {
                     robot.intake.openStopper();
                     robot.intake.startTransferOnly();
                 }),
-                waitMs(100),
+                waitMs(250),
                 // 5. Eșalonare Alimentare Stage 2: Pornește și intakeMotor (Full Feed)
                 instant(() -> {
                     robot.intake.on();

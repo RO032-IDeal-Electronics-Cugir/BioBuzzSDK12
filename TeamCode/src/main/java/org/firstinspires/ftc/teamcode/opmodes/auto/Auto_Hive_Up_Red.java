@@ -39,7 +39,7 @@ public class Auto_Hive_Up_Red extends LinearOpMode {
     private static final Pose PARK_POSE = new Pose(8.34, 94.99, Math.toRadians(90.0));
 
     // Cat de aproape trebuie sa fie turela de coș inainte de a trage
-    private static final double AIM_TOLERANCE_DEG = 1.0;
+    private static final double AIM_TOLERANCE_DEG = 2.0;
     private static final long AIM_WAIT_MS = 1500;
 
     private Robot robot;
@@ -102,9 +102,11 @@ public class Auto_Hive_Up_Red extends LinearOpMode {
 
         schedule(sequential(
                 parallel(
-                        race(
-                                waitUntil(() -> robot.turret.isAimed(AIM_TOLERANCE_DEG)),
-                                waitMs(AIM_WAIT_MS)
+                        parallel(
+                                race(
+                                        waitUntil(() -> robot.turret.isAimed(AIM_TOLERANCE_DEG)),
+                                        waitMs(AIM_WAIT_MS)
+                                )
                         ),
                         follow(follower, toPreload)
                 ),

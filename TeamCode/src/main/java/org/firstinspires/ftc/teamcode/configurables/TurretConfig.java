@@ -44,7 +44,7 @@ public class TurretConfig {
     // Parametri Controller PD pentru Axon CRServo
     public static double P_GAIN = 0.03;
     public static double D_GAIN = 0.001;
-    public static double TOLERANCE_DEG = 1.0;
+    public static double TOLERANCE_DEG = 1.5;
 
     // Curba de putere Shooter în funcție de distanță (în inchi)
     public static double MIN_DISTANCE_INCHES = 24.0;
