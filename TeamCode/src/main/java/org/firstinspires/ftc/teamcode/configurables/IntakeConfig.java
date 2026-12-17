@@ -4,7 +4,7 @@ import com.bylazar.configurables.annotations.Configurable;
 
 @Configurable
 public class IntakeConfig {
-    public static double FAST_POWER = 1.0;
+    public static double FAST_POWER = 0.75;
     public static double SLOW_POWER = 0.5;
     public static double REVERSE_POWER = -1.0;
     public static long SHORT_REVERSE_TIME_MS = 150;
