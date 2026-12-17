@@ -18,14 +18,18 @@ public class ShooterConfig {
     public static DcMotorSimple.Direction NECTAR_MOTOR_DIRECTION = DcMotorSimple.Direction.FORWARD;
 
     // Al doilea motor Pollen (nume hardware "pollenMotor1"), cu roată de diametru diferit.
-    // Viteza la suprafață: v = pi * D * n. Pentru viteze egale: RPM_1 = (D_mare / D_mic) * RPM_pollen.
-    // Roata mare are 72 mm, roata mică are 32 mm -> 72 / 32 = 2.25.
+    // Roata mare (pollenMotor) are 72 mm, roata mică (pollenMotor1) are 32 mm -> 72 / 32 = 2.25.
+    // Cele două roți au ținte separate: roata mare primește RPM-ul din JSON/regresie,
+    // roata mică are ținta ei proprie, fixă (POLLEN1_TARGET_RPM).
     public static boolean POLLEN1_ENABLED = true;
-    public static double POLLEN1_RATIO = 2.25;
+    public static double POLLEN1_RATIO = 2.25; // Păstrat doar ca referință (diametre); nu se mai folosește la calculul țintei.
     public static DcMotorSimple.Direction POLLEN1_MOTOR_DIRECTION = DcMotorSimple.Direction.FORWARD;
     public static double POLLEN1_MOTOR_TICKS_PER_REV = 28.0;
     public static double POLLEN1_MAX_RPM = 6000.0;
     public static double POLLEN1_MIN_RPM = 0.0;
+    // Ținta proprie a roții mici: sub maximul fizic (6000), cu ~1000 RPM rezervă pentru sarcină.
+    public static double POLLEN1_TARGET_RPM = 5000.0;
+    public static double POLLEN1_RPM_TOLERANCE_RPM = 250.0;
 
     // Coeficienți Hardware PIDF pentru Control Loop pe REV Hub
     public static boolean ENABLE_CUSTOM_PIDF = true;

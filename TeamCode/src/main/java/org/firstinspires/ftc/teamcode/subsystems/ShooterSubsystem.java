@@ -138,11 +138,10 @@ public class ShooterSubsystem {
         return (ticksPerSec * 60.0) / ShooterConfig.POLLEN1_MOTOR_TICKS_PER_REV;
     }
 
-    // Ținta celui de-al doilea motor pollen: urmează RPM-ul grupului, corectat cu raportul de diametru.
+    // Ținta celui de-al doilea motor pollen (roata mică): valoare proprie din ShooterConfig.
     public double getPollen1TargetRPM() {
         if (!ShooterConfig.POLLEN1_ENABLED) return 0.0;
-        double target = pollenRPM * ShooterConfig.POLLEN1_RATIO;
-        return Math.max(ShooterConfig.POLLEN1_MIN_RPM, Math.min(ShooterConfig.POLLEN1_MAX_RPM, target));
+        return Math.max(ShooterConfig.POLLEN1_MIN_RPM, Math.min(ShooterConfig.POLLEN1_MAX_RPM, ShooterConfig.POLLEN1_TARGET_RPM));
     }
 
     public double getPollen1CurrentRPM() {
@@ -173,7 +172,8 @@ public class ShooterSubsystem {
         double pollen1RpmMeasured = getPollen1CurrentRPM();
         double pollen1TargetRpm = getPollen1TargetRPM();
         boolean poll1Running = isPollen1Running && pollenMotor1 != null;
-        boolean pollen1Ready = !poll1Running || Math.abs(pollen1RpmMeasured - pollen1TargetRpm) <= tolerance;
+        boolean pollen1Ready = !poll1Running
+                || Math.abs(pollen1RpmMeasured - pollen1TargetRpm) <= ShooterConfig.POLLEN1_RPM_TOLERANCE_RPM;
 
         boolean hasActiveMotor = (isPollenRunning && pollenMotor != null)
                 || (poll1Running)
@@ -364,13 +364,8 @@ public class ShooterSubsystem {
     }
 
     public void setPollenRPM(double rpm) {
-        // Daca al doilea motor e activ, grupul nu poate depasi POLLEN1_MAX_RPM / POLLEN1_RATIO,
-        // altfel rotile se invart cu viteze de suprafata diferite si bila deviaza.
-        double maxGroupRpm = ShooterConfig.MAX_RPM;
-        if (ShooterConfig.POLLEN1_ENABLED && ShooterConfig.POLLEN1_RATIO > 0.0) {
-            maxGroupRpm = Math.min(maxGroupRpm, ShooterConfig.POLLEN1_MAX_RPM / ShooterConfig.POLLEN1_RATIO);
-        }
-        this.pollenRPM = Math.max(ShooterConfig.MIN_RPM, Math.min(maxGroupRpm, rpm));
+        // Roata mare (pollenMotor) primește direct ținta, limitată doar de maximul ei.
+        this.pollenRPM = Math.max(ShooterConfig.MIN_RPM, Math.min(ShooterConfig.MAX_RPM, rpm));
         ShooterConfig.TARGET_RPM = this.pollenRPM;
     }
 

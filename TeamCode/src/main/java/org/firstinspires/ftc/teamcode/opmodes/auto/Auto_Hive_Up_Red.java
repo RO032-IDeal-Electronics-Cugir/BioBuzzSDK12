@@ -30,7 +30,7 @@ public class Auto_Hive_Up_Red extends LinearOpMode {
     private static final Pose START_POSE = new Pose(58.0, 8.0, Math.toRadians(180.0));  
     private static final Pose SHOOT_HIVE_FRONT_POSE = new Pose(58.0, 19.7, Math.toRadians(180.0));
     private static final Pose COLLECT_CORNER_CONTROL_POSE = new Pose(30.84, 9.38, Math.toRadians(180.0));
-    private static final Pose COLLECT_CORNER_POSE = new Pose(7.46, 6.91, Math.toRadians(180.0));
+    private static final Pose COLLECT_CORNER_POSE = new Pose(9.0, 6.91, Math.toRadians(180.0));
     private static final Pose SHOOT_HIVE_BACK_CONTROL_POSE = new Pose(31.88, 103.96, Math.toRadians(180.0));
     private static final Pose SHOOT_HIVE_BACK_POSE = new Pose(46, 118.63, Math.toRadians(180.0));
     private static final Pose FLOWER_HIVE_POSE = new Pose(47.11, 129.26, Math.toRadians(90.0));
