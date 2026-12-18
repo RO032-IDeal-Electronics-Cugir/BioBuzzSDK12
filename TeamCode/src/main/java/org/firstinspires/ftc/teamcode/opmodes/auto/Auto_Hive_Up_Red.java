@@ -30,16 +30,17 @@ import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 public class Auto_Hive_Up_Red extends LinearOpMode {
 
     // Start: langa peretele rosu, heading 180 (cu spatele spre spectatori)
-    private static final Pose START_POSE = new Pose(58.0, 8.0, Math.toRadians(180.0));
-    private static final Pose SHOOT_HIVE_FRONT_POSE = new Pose(58.0, 19.7, Math.toRadians(180.0));
-    private static final Pose COLLECT_CORNER_CONTROL_POSE = new Pose(30.84, 9.38, Math.toRadians(180.0));
-    private static final Pose COLLECT_CORNER_POSE = new Pose(9.0, 6.91, Math.toRadians(180.0));
-    private static final Pose SHOOT_HIVE_BACK_CONTROL_POSE = new Pose(31.88, 103.96, Math.toRadians(180.0));
+    private static final Pose START_POSE = new Pose(58.0, 8.0, Math.toRadians(90.0));
+    private static final Pose SHOOT_HIVE_FRONT_POSE = new Pose(56.0, 21.5, Math.toRadians(87.0));
+    private static final Pose COLLECT_CORNER_CONTROL_POSE = new Pose(36.74, 22.17, Math.toRadians(260.0));
+    private static final Pose COLLECT_CORNER_POSE = new Pose(6.25, 7, Math.toRadians(260.0));
+    private static final Pose SHOOT_HIVE_BACK_CONTROL_POSE = new Pose(31.88, 103.96, Math.toRadians(270.0));
     private static final Pose SHOOT_HIVE_BACK_POSE = new Pose(57.2, 118.4, Math.toRadians(180.0));
     private static final Pose FLOWER_HIVE_POSE = new Pose(47.11, 129.26, Math.toRadians(90.0));
     private static final Pose FLOWER_SIDE_CONTROL_POSE = new Pose(34.76, 108.76, Math.toRadians(180.0));
     private static final Pose FLOWER_SIDE_POSE = new Pose(12.7, 46.74, Math.toRadians(180.0));
-    private static final Pose PARK_POSE = new Pose(10.11, 118.18, Math.toRadians(180.0));
+    private static final Pose PARK_CONTROL_POSE = new Pose(25.91, 31.75, Math.toRadians(87.0));
+    private static final Pose PARK_POSE = new Pose(9.52, 95.19, Math.toRadians(87.0));
 
     // Cat de aproape trebuie sa fie turela de coș inainte de a trage
     private static final double AIM_TOLERANCE_DEG = 2.0;
@@ -79,31 +80,31 @@ public class Auto_Hive_Up_Red extends LinearOpMode {
         }
 
         Path toPreload = line(START_POSE, SHOOT_HIVE_FRONT_POSE)
-                .constant(START_POSE.heading());
+                .linear(START_POSE.heading(), SHOOT_HIVE_FRONT_POSE.heading());
 
         Path toCollectCorner = curve(SHOOT_HIVE_FRONT_POSE, COLLECT_CORNER_CONTROL_POSE, COLLECT_CORNER_POSE)
-                .constant(SHOOT_HIVE_FRONT_POSE.heading());
+                .linear(SHOOT_HIVE_FRONT_POSE.heading(), COLLECT_CORNER_POSE.heading());
 
-        Path toShootHiveBack1 = curve(COLLECT_CORNER_POSE, SHOOT_HIVE_BACK_CONTROL_POSE, SHOOT_HIVE_BACK_POSE)
-                .constant(COLLECT_CORNER_POSE.heading());
+        Path toShootHiveFront = curve(COLLECT_CORNER_POSE, COLLECT_CORNER_POSE, SHOOT_HIVE_FRONT_POSE)
+                .linear(COLLECT_CORNER_POSE.heading(), SHOOT_HIVE_FRONT_POSE.heading());
 
         Path toShootHiveBack2 = line(FLOWER_HIVE_POSE, SHOOT_HIVE_BACK_POSE)
-                .constant(FLOWER_HIVE_POSE.heading());
+                .linear(FLOWER_HIVE_POSE.heading(), SHOOT_HIVE_BACK_POSE.heading());
 
         Path toFlowerHive = line(SHOOT_HIVE_BACK_POSE, FLOWER_HIVE_POSE)
-                .constant(SHOOT_HIVE_BACK_POSE.heading());
+                .linear(SHOOT_HIVE_BACK_POSE.heading(), FLOWER_HIVE_POSE.heading());
 
         Path toFlowerSide = curve(SHOOT_HIVE_BACK_POSE, FLOWER_SIDE_CONTROL_POSE, FLOWER_SIDE_POSE)
-                .constant(SHOOT_HIVE_BACK_POSE.heading());
+                .linear(SHOOT_HIVE_BACK_POSE.heading(), FLOWER_SIDE_POSE.heading());
 
         Path toShootHiveBack3 = curve(FLOWER_SIDE_POSE, FLOWER_SIDE_CONTROL_POSE, SHOOT_HIVE_BACK_POSE)
-                .constant(FLOWER_SIDE_POSE.heading());
+                .linear(FLOWER_SIDE_POSE.heading(), SHOOT_HIVE_BACK_POSE.heading());
 
 //        Path toShootHiveFront = line(FLOWER_SIDE_POSE, SHOOT_HIVE_FRONT_POSE)
 //                .constant(FLOWER_SIDE_POSE.heading());
 
-        Path toPark = line(SHOOT_HIVE_BACK_POSE, PARK_POSE)
-                .constant(SHOOT_HIVE_BACK_POSE.heading());
+        Path toPark = curve(SHOOT_HIVE_FRONT_POSE, PARK_CONTROL_POSE, PARK_POSE)
+                .linear(SHOOT_HIVE_FRONT_POSE.heading(), PARK_POSE.heading());
 
         telemetry.addData("Selected Alliance", robot.getAlliance());
         telemetry.addData("Start Pose", START_POSE);
@@ -129,14 +130,9 @@ public class Auto_Hive_Up_Red extends LinearOpMode {
                 ShootSalvoCommand.getSalvoCommand(robot),
 
                 // Final auto: adu turela la 0 si reseteaza encoderul
-                instant(() -> robot.turret.setMode(TurretSubsystem.Mode.LOCK_FORWARD)),
-                race(
-                        waitUntil(() -> robot.turret.isAimed(AIM_TOLERANCE_DEG)),
-                        waitMs(AIM_WAIT_MS)
-                ),
-                instant(() -> robot.turret.resetEncoder())
 
-                /*parallel(
+
+                parallel(
                         follow(follower, toCollectCorner),
                         instant(() -> robot.intake.on())
                 ),
@@ -146,12 +142,23 @@ public class Auto_Hive_Up_Red extends LinearOpMode {
                                 waitUntil(() -> robot.turret.isAimed(AIM_TOLERANCE_DEG)),
                                 waitMs(AIM_WAIT_MS)
                         ),
-                        instant(() -> robot.intake.stop()),
-                        follow(follower, toShootHiveBack1)
+//                        instant(() -> robot.intake.stop()),
+                        follow(follower, toShootHiveFront)
                 ),
-                ShootSalvoCommand.getSalvoCommand(robot),
-
                 parallel(
+                        instant(() -> robot.intake.stop()),
+                        ShootSalvoCommand.getSalvoCommand(robot)
+                ),
+                follow(follower, toPark),
+
+                instant(() -> robot.turret.setMode(TurretSubsystem.Mode.LOCK_FORWARD)),
+                race(
+                        waitUntil(() -> robot.turret.isAimed(AIM_TOLERANCE_DEG)),
+                        waitMs(AIM_WAIT_MS)
+                ),
+                instant(() -> robot.turret.resetEncoder())
+
+               /* parallel(
                         instant(() -> robot.intake.collectFlowerON()),
                         follow(follower, toFlowerHive)
                 ),
