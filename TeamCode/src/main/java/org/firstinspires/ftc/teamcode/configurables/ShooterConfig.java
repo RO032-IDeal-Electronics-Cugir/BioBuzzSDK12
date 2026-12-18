@@ -23,7 +23,7 @@ public class ShooterConfig {
     // roata mică are ținta ei proprie, fixă (POLLEN1_TARGET_RPM).
     public static boolean POLLEN1_ENABLED = true;
     public static double POLLEN1_RATIO = 2.25; // Păstrat doar ca referință (diametre); nu se mai folosește la calculul țintei.
-    public static DcMotorSimple.Direction POLLEN1_MOTOR_DIRECTION = DcMotorSimple.Direction.FORWARD;
+    public static DcMotorSimple.Direction POLLEN1_MOTOR_DIRECTION = DcMotorSimple.Direction.REVERSE;
     public static double POLLEN1_MOTOR_TICKS_PER_REV = 28.0;
     public static double POLLEN1_MAX_RPM = 6000.0;
     public static double POLLEN1_MIN_RPM = 0.0;
@@ -45,7 +45,7 @@ public class ShooterConfig {
     public static double POLLEN1_PIDF_P = 100.0;
     public static double POLLEN1_PIDF_I = 0.0;
     public static double POLLEN1_PIDF_D = 0.0;
-    public static double POLLEN1_PIDF_F = 15.0;
+    public static double POLLEN1_PIDF_F = 12.0;
 
     // Coeficienți PIDF Nectar Motor (P, I, D, F)
     public static double NECTAR_PIDF_P = 50.0;

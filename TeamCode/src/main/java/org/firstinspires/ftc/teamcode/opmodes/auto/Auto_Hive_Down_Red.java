@@ -32,11 +32,12 @@ public class Auto_Hive_Down_Red extends LinearOpMode {
     private static final Pose FLOWER_HIVE_CONTROL_POSE = new Pose(51.03, 117.07, Math.toRadians(90.0));
     private static final Pose FLOWER_HIVE_POSE = new Pose(47.11, 129.61, Math.toRadians(90.0));
     private static final Pose FLOWER_SIDE_POSE = new Pose(13.14, 46.84, Math.toRadians(180.0));
-    private static final Pose SHOOT_HIVE_FRONT_POSE = new Pose(40.34, 6.95, Math.toRadians(180.0));
+//    private static final Pose SHOOT_HIVE_FRONT_POSE = new Pose(40.34, 6.95, Math.toRadians(180.0));
     private static final Pose COLLECT_CORNER_CONTROL_POSE = new Pose(30.84, 9.38, Math.toRadians(180.0));
     private static final Pose COLLECT_CORNER_POSE = new Pose(7.46, 6.91, Math.toRadians(180.0));
-    private static final Pose SHOOT_HIVE_FRONT_CONTROL_POSE = new Pose(21.47, 15.7, Math.toRadians(90.0));
-    private static final Pose PARK_POSE = new Pose(9.68, 95.34, Math.toRadians(90.0));
+    private static final Pose PARK_CONTROL_POSE = new Pose(30.59, 47.59, Math.toRadians(180.0));
+//    private static final Pose SHOOT_HIVE_FRONT_CONTROL_POSE = new Pose(21.47, 15.7, Math.toRadians(90.0));
+    private static final Pose PARK_POSE = new Pose(9.68, 95.34, Math.toRadians(180.0));
 
     // Cat de aproape trebuie sa fie turela de coș inainte de a trage
     private static final double AIM_TOLERANCE_DEG = 1.0;
@@ -74,23 +75,23 @@ public class Auto_Hive_Down_Red extends LinearOpMode {
         Path toFlowerHive = curve(START_POSE, FLOWER_HIVE_CONTROL_POSE, FLOWER_HIVE_POSE)
                 .constant(START_POSE.heading());
 
-        Path toShootHiveBack = line(FLOWER_HIVE_POSE, SHOOT_HIVE_BACK_POSE)
+        Path toShootHiveBack1 = line(FLOWER_HIVE_POSE, SHOOT_HIVE_BACK_POSE)
                 .constant(FLOWER_HIVE_POSE.heading());
 
         Path toFlowerSide = line(SHOOT_HIVE_BACK_POSE, FLOWER_SIDE_POSE)
                 .constant(SHOOT_HIVE_BACK_POSE.heading());
 
-        Path toShootHiveFront = line(FLOWER_SIDE_POSE, SHOOT_HIVE_FRONT_POSE)
+        Path toShootHiveBack2 = line(FLOWER_SIDE_POSE, SHOOT_HIVE_BACK_POSE)
                 .constant(FLOWER_SIDE_POSE.heading());
 
-        Path toCollectCorner = curve(SHOOT_HIVE_FRONT_POSE, COLLECT_CORNER_CONTROL_POSE, COLLECT_CORNER_POSE)
-                .constant(SHOOT_HIVE_FRONT_POSE.heading());
+        Path toCollectCorner = curve(SHOOT_HIVE_BACK_POSE, COLLECT_CORNER_CONTROL_POSE, COLLECT_CORNER_POSE)
+                .constant(SHOOT_HIVE_BACK_POSE.heading());
 
-        Path toShootHiveFront1 = curve(COLLECT_CORNER_POSE, SHOOT_HIVE_FRONT_CONTROL_POSE, SHOOT_HIVE_FRONT_POSE)
+//        Path toShootHiveFront1 = curve(COLLECT_CORNER_POSE, SHOOT_HIVE_FRONT_CONTROL_POSE, SHOOT_HIVE_FRONT_POSE)
+//                .constant(COLLECT_CORNER_POSE.heading());
+
+        Path toPark = curve(COLLECT_CORNER_POSE, PARK_CONTROL_POSE, PARK_POSE)
                 .constant(COLLECT_CORNER_POSE.heading());
-
-        Path toPark = line(SHOOT_HIVE_FRONT_POSE, PARK_POSE)
-                .constant(SHOOT_HIVE_FRONT_POSE.heading());
 
         // Start -> ShootHiveBack, prin punctul de control; heading-ul ramane 180 tot drumul
 
@@ -127,7 +128,7 @@ public class Auto_Hive_Down_Red extends LinearOpMode {
                                 waitMs(AIM_WAIT_MS)
                         ),
                         instant(() -> robot.intake.collectFlowerOFF()),
-                        follow(follower, toShootHiveBack)
+                        follow(follower, toShootHiveBack1)
                 ),
                 ShootSalvoCommand.getSalvoCommand(robot),
 
@@ -143,7 +144,7 @@ public class Auto_Hive_Down_Red extends LinearOpMode {
                                 waitMs(AIM_WAIT_MS)
                         ),
                         instant(() -> robot.intake.collectFlowerOFF()),
-                        follow(follower, toShootHiveFront)
+                        follow(follower, toShootHiveBack2)
                 ),
                 ShootSalvoCommand.getSalvoCommand(robot),
 
@@ -158,11 +159,9 @@ public class Auto_Hive_Down_Red extends LinearOpMode {
                                 waitMs(AIM_WAIT_MS)
                         ),
                         instant(() -> robot.intake.stop()),
-                        follow(follower, toShootHiveFront1)
-                ),
-                ShootSalvoCommand.getSalvoCommand(robot),
-                waitMs(500),
-                follow(follower, toPark)
+                        follow(follower, toPark)
+                )
+
         ));
 
         while (opModeIsActive()) {

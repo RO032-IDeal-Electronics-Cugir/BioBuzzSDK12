@@ -1,5 +1,9 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.Robot;
@@ -15,6 +19,12 @@ import org.firstinspires.ftc.teamcode.util.PDController;
 
 @TeleOp(name = "Vision Align TeleOp (Command-Based)", group = "Competition")
 public class VisionAlignTeleOp extends RobotOpMode {
+
+    // Pozitia salvata de Hive Up Red
+    private static final String PREFS = "biobuzz_pose";
+    private static final String KEY_X = "x";
+    private static final String KEY_Y = "y";
+    private static final String KEY_H = "h";
 
     private PDController pdController;
     private VisionAlignCommand visionAlignCommand;
@@ -37,6 +47,15 @@ public class VisionAlignTeleOp extends RobotOpMode {
 
         // Retine pozitia din autonomie daca exista; altfel aplica pozitia implicita conform alianței curente
         robot.drivetrain.usePreviousStartingPose();
+        SharedPreferences sp = hardwareMap.appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        Follower follower = robot.drivetrain.getFollower();
+        if (follower != null && sp.contains(KEY_X) && sp.contains(KEY_Y) && sp.contains(KEY_H)) {
+            follower.setPose(new Pose(
+                    sp.getFloat(KEY_X, 0.0f),
+                    sp.getFloat(KEY_Y, 0.0f),
+                    sp.getFloat(KEY_H, 0.0f)
+            ));
+        }
         com.pedropathing.math.Pose currentPose = robot.drivetrain.getPose();
         if (Math.abs(currentPose.x()) < 1e-3 && Math.abs(currentPose.y()) < 1e-3 && Math.abs(currentPose.heading()) < 1e-3) {
             double startX = (robot.getAlliance() == Alliance.BLUE) ? TurretConfig.BLUE_START_X : TurretConfig.RED_START_X;
