@@ -31,11 +31,7 @@ public class ShootSalvoCommand {
                     robot.intake.stop();
                 }),
                 waitMs(250),
-                // 2. Eșalonare Spin-up Flywheel 2 (pollenMotor1)
-                instant(() -> {
-                    robot.shooter.turnOnPollenSecondary();
-                }),
-                // 3. Așteptare până când shooter-ul ajunge la RPM țintă (sau timeout)
+                // 2. Așteptare până când shooter-ul ajunge la RPM țintă (sau timeout)
                 race(
                         waitUntil(() -> robot.shooter.isAtTargetRPM(ShooterConfig.RPM_TOLERANCE_RPM)),
                         waitMs(ShooterConfig.MAX_SPINUP_WAIT_MS)

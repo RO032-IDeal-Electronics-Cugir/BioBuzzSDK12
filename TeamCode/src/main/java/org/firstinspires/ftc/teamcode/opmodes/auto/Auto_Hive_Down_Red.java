@@ -98,6 +98,7 @@ public class Auto_Hive_Down_Red extends LinearOpMode {
         telemetry.addData("Selected Alliance", robot.getAlliance());
         telemetry.addData("Start Pose", START_POSE);
         telemetry.addData("Turret Mode", robot.turret.getMode());
+        telemetry.addData("Folder / Fisier", TurretSubsystem.getLocationDiagnostics());
         telemetry.update();
 
         waitForStart();
@@ -105,6 +106,9 @@ public class Auto_Hive_Down_Red extends LinearOpMode {
         if (isStopRequested()) return;
 
         robot.isAutoShooterAdjustmentEnabled = true;
+
+        // Salvare continua a pozitiei in lastLocation.json (thread de fundal, fara blocarea buclei)
+        schedule(robot.turret.transferLocation("Auto_Hive_Down_Red"));
 
         schedule(sequential(
                 parallel(
@@ -170,11 +174,34 @@ public class Auto_Hive_Down_Red extends LinearOpMode {
                         waitUntil(() -> robot.turret.isAimed(AIM_TOLERANCE_DEG)),
                         waitMs(AIM_WAIT_MS)
                 ),
-                instant(() -> robot.turret.resetEncoder())
+                instant(() -> robot.turret.saveLastLocationNow())
+                // SCOS INTENTIONAT: resetEncoder() nu se mai apeleaza la finalul auto-ului,
+                // ca turela sa isi pastreze zero-ul pana in teleop.
+                // instant(() -> robot.turret.resetEncoder())
         ));
 
         while (opModeIsActive()) {
             Scheduler.execute();
+            telemetry.addData("Alianță / Auto", robot.getAlliance() + " / Auto_Hive_Down_Red");
+            telemetry.addData("Puncte Salvate (X, Y, H, Turela)", String.format(java.util.Locale.US,
+                    "%.2f in, %.2f in, %.2f°, %.2f°",
+                    robot.turret.getSavedX(), robot.turret.getSavedY(),
+                    robot.turret.getSavedHeadingDeg(), robot.turret.getSavedTurretAngleDeg()));
+            telemetry.addData("Scrieri / Status fisier", robot.turret.getSavedWriteCount() + " / " + TurretSubsystem.lastLocationStatus);
+            telemetry.addData("Cale fisier", TurretSubsystem.getLocationFilePath());
+            telemetry.addData("Eroare fisier", TurretSubsystem.lastLocationError);
+            telemetry.addData("Folder / Fisier", TurretSubsystem.getLocationDiagnostics());
+            telemetry.update();
         }
+
+        // Salvare fortata la sfarsitul auto-ului, inainte de oprirea programului
+        robot.turret.saveLastLocationNow();
+        telemetry.addData("Puncte Salvate (X, Y, H, Turela)", String.format(java.util.Locale.US,
+                "%.2f in, %.2f in, %.2f°, %.2f°",
+                robot.turret.getSavedX(), robot.turret.getSavedY(),
+                robot.turret.getSavedHeadingDeg(), robot.turret.getSavedTurretAngleDeg()));
+        telemetry.addData("Status lastLocation", TurretSubsystem.lastLocationStatus);
+        telemetry.addData("Folder / Fisier", TurretSubsystem.getLocationDiagnostics());
+        telemetry.update();
     }
 }

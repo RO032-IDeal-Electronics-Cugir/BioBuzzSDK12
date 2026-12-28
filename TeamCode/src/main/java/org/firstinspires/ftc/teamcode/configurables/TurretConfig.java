@@ -26,6 +26,15 @@ public class TurretConfig {
     public static double BLUE_START_Y = 44.64;
     public static double BLUE_START_HEADING_DEG = 180;
 
+    // Datele incarcate din /storage/emulated/0/FIRST/lastLocation.json (fallback: starturile de siguranta)
+    public static double FILE_START_X = 9.52;
+    public static double FILE_START_Y = 95.19;
+    public static double FILE_START_HEADING_DEG = 0;
+    public static double FILE_START_TURRET_ANGLE_DEG = 0;
+
+    // Sursa aleasa in init_loop: true = fisier, false = siguranta
+    public static boolean LOCATION_FILE_SOURCE = false;
+
     // Parametri Mecanici & Senzori Turelă
     public static double TURRET_OFFSET_Y_CM = -10.0; // 10 cm în spatele centrului robotului
     public static double TICKS_PER_TURRET_REV = 24576.0; // 3 rotiri servo * 8192 tick-uri encoder REV

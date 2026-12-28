@@ -17,20 +17,6 @@ public class ShooterConfig {
     public static DcMotorSimple.Direction POLLEN_MOTOR_DIRECTION = DcMotorSimple.Direction.FORWARD;
     public static DcMotorSimple.Direction NECTAR_MOTOR_DIRECTION = DcMotorSimple.Direction.FORWARD;
 
-    // Al doilea motor Pollen (nume hardware "pollenMotor1"), cu roată de diametru diferit.
-    // Roata mare (pollenMotor) are 72 mm, roata mică (pollenMotor1) are 32 mm -> 72 / 32 = 2.25.
-    // Cele două roți au ținte separate: roata mare primește RPM-ul din JSON/regresie,
-    // roata mică are ținta ei proprie, fixă (POLLEN1_TARGET_RPM).
-    public static boolean POLLEN1_ENABLED = true;
-    public static double POLLEN1_RATIO = 2.25; // Păstrat doar ca referință (diametre); nu se mai folosește la calculul țintei.
-    public static DcMotorSimple.Direction POLLEN1_MOTOR_DIRECTION = DcMotorSimple.Direction.REVERSE;
-    public static double POLLEN1_MOTOR_TICKS_PER_REV = 28.0;
-    public static double POLLEN1_MAX_RPM = 6000.0;
-    public static double POLLEN1_MIN_RPM = 0.0;
-    // Ținta proprie a roții mici: sub maximul fizic (6000), cu ~1000 RPM rezervă pentru sarcină.
-    public static double POLLEN1_TARGET_RPM = 5000.0;
-    public static double POLLEN1_RPM_TOLERANCE_RPM = 250.0;
-
     // Coeficienți Hardware PIDF pentru Control Loop pe REV Hub
     public static boolean ENABLE_CUSTOM_PIDF = true;
 
@@ -38,14 +24,7 @@ public class ShooterConfig {
     public static double POLLEN_PIDF_P = 100.0;
     public static double POLLEN_PIDF_I = 0.0;
     public static double POLLEN_PIDF_D = 0.0;
-    public static double POLLEN_PIDF_F = 14.0;
-
-    // Coeficienți PIDF Al Doilea Motor Pollen (P, I, D, F)
-    // F ≈ 32767 / V_max_ticks. La țintă dublă, F scade la jumătate față de POLLEN_PIDF_F.
-    public static double POLLEN1_PIDF_P = 100.0;
-    public static double POLLEN1_PIDF_I = 0.0;
-    public static double POLLEN1_PIDF_D = 0.0;
-    public static double POLLEN1_PIDF_F = 12.0;
+    public static double POLLEN_PIDF_F = 12.5;
 
     // Coeficienți PIDF Nectar Motor (P, I, D, F)
     public static double NECTAR_PIDF_P = 50.0;

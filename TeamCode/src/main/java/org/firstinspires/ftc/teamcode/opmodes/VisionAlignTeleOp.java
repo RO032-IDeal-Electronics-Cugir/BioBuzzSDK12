@@ -20,6 +20,7 @@ public class VisionAlignTeleOp extends RobotOpMode {
     private PDController pdController;
     private VisionAlignCommand visionAlignCommand;
     private boolean gateTriggerPrevPressed = false;
+    private String initSourceStatus = "SURSA: NESELECTATA (se folosesc valorile de siguranta)";
 
     @Override
     public void init() {
@@ -36,46 +37,106 @@ public class VisionAlignTeleOp extends RobotOpMode {
 
         robot.intake.raiseBar();
 
-        // Aplica pozitia implicita conform alianței curente
-        com.pedropathing.math.Pose currentPose = robot.drivetrain.getPose();
-        if (Math.abs(currentPose.x()) < 1e-3 && Math.abs(currentPose.y()) < 1e-3 && Math.abs(currentPose.heading()) < 1e-3) {
-            double startX = (robot.getAlliance() == Alliance.BLUE) ? TurretConfig.BLUE_START_X : TurretConfig.RED_START_X;
-            double startY = (robot.getAlliance() == Alliance.BLUE) ? TurretConfig.BLUE_START_Y : TurretConfig.RED_START_Y;
-            double startHeadingDeg = (robot.getAlliance() == Alliance.BLUE) ? TurretConfig.BLUE_START_HEADING_DEG : TurretConfig.RED_START_HEADING_DEG;
-
-            robot.drivetrain.setStartingPose(new com.pedropathing.math.Pose(
-                    startX,
-                    startY,
-                    Math.toRadians(startHeadingDeg)
-            ));
-        }
+        // Pozitia de start se alege in init_loop: intai alianta, apoi sursa.
+        TurretConfig.LOCATION_FILE_SOURCE = false;
+        TurretSubsystem.lastLocationStatus = "N/A";
+        TurretSubsystem.lastLocationError = "N/A";
+        initSourceStatus = "SURSA: NESELECTATA (se folosesc valorile de siguranta)";
     }
 
     @Override
     public void init_loop() {
         super.init_loop();
 
+        // Pasul 1: alianta. L1 = RED, R1 = BLUE. Schimbarea aliantei reseteaza sursa la siguranta.
         if (gamepad2.leftBumperWasPressed()) {
             robot.setAlliance(Alliance.RED);
-            if (robot.drivetrain.getFollower() != null) {
-                robot.drivetrain.setStartingPose(new Pose(
-                        TurretConfig.RED_START_X,
-                        TurretConfig.RED_START_Y,
-                        Math.toRadians(TurretConfig.RED_START_HEADING_DEG)
-                ));
-            }
+            applySafetyStart(Alliance.RED);
+            TurretConfig.LOCATION_FILE_SOURCE = false;
+            robot.turret.setTurretAngleOffsetDeg(0.0);
+            initSourceStatus = "ALIANTA: RED (alege sursa: DPad Sus = fisier, DPad Jos = siguranta)";
         } else if (gamepad2.rightBumperWasPressed()) {
             robot.setAlliance(Alliance.BLUE);
-            if (robot.drivetrain.getFollower() != null) {
-                robot.drivetrain.setStartingPose(new Pose(
-                        TurretConfig.BLUE_START_X,
-                        TurretConfig.BLUE_START_Y,
-                        Math.toRadians(TurretConfig.BLUE_START_HEADING_DEG)
-                ));
+            applySafetyStart(Alliance.BLUE);
+            TurretConfig.LOCATION_FILE_SOURCE = false;
+            robot.turret.setTurretAngleOffsetDeg(0.0);
+            initSourceStatus = "ALIANTA: BLUE (alege sursa: DPad Sus = fisier, DPad Jos = siguranta)";
+        }
+
+        // Pasul 2: sursa. DPad Sus = fisier, DPad Jos = siguranta.
+        if (gamepad2.dpadUpWasPressed()) {
+            if (!Alliance.isAllianceSelected) {
+                initSourceStatus = "Alege intai alianta (L1 = RED, R1 = BLUE)";
+            } else {
+                Alliance selected = robot.getAlliance();
+                boolean ok = TurretSubsystem.loadLastLocationFromJson(selected);
+                if (ok) {
+                    applyFileStart();
+                    TurretConfig.LOCATION_FILE_SOURCE = true;
+                    robot.turret.setTurretAngleOffsetDeg(TurretConfig.FILE_START_TURRET_ANGLE_DEG);
+                    initSourceStatus = "SURSA: FISIER lastLocation.json (" + selected + ")";
+                } else {
+                    applySafetyStart(selected);
+                    TurretConfig.LOCATION_FILE_SOURCE = false;
+                    robot.turret.setTurretAngleOffsetDeg(0.0);
+                    initSourceStatus = "SURSA: SIGURANTA (" + selected + ") - " + TurretSubsystem.lastLocationStatus;
+                }
+            }
+        } else if (gamepad2.dpadDownWasPressed()) {
+            if (!Alliance.isAllianceSelected) {
+                initSourceStatus = "Alege intai alianta (L1 = RED, R1 = BLUE)";
+            } else {
+                Alliance selected = robot.getAlliance();
+                applySafetyStart(selected);
+                TurretConfig.LOCATION_FILE_SOURCE = false;
+                robot.turret.setTurretAngleOffsetDeg(0.0);
+                initSourceStatus = "SURSA: SIGURANTA (" + selected + ")";
             }
         }
 
+        // Telemetrie cu punctele salvate in fisier si sursa curenta
+        telemetry.addData("Sursa Locatie", initSourceStatus);
+        telemetry.addData("Status Fisier", TurretSubsystem.lastLocationStatus);
+        telemetry.addData("Cale Fisier", TurretSubsystem.getLocationFilePath());
+        telemetry.addData("Eroare Fisier", TurretSubsystem.lastLocationError);
+        telemetry.addData("Folder / Fisier", TurretSubsystem.getLocationDiagnostics());
+        telemetry.addData("Fisier Aliantă / Auto", TurretSubsystem.lastFileAlliance + " / " + TurretSubsystem.lastFileAuto);
+        telemetry.addData("Puncte Salvate (X, Y, H, Turela)", String.format(java.util.Locale.US,
+                "%.2f in, %.2f in, %.2f°, %.2f°",
+                TurretConfig.FILE_START_X, TurretConfig.FILE_START_Y,
+                TurretConfig.FILE_START_HEADING_DEG, TurretConfig.FILE_START_TURRET_ANGLE_DEG));
+        telemetry.addData("Fisier X / Y (in)", String.format(java.util.Locale.US, "%.2f / %.2f",
+                TurretConfig.FILE_START_X, TurretConfig.FILE_START_Y));
+        telemetry.addData("Fisier Heading (grade)", String.format(java.util.Locale.US, "%.2f",
+                TurretConfig.FILE_START_HEADING_DEG));
+        telemetry.addData("Fisier Turret Angle (grade)", String.format(java.util.Locale.US, "%.2f",
+                TurretConfig.FILE_START_TURRET_ANGLE_DEG));
+        telemetry.addData("Turret Angle Offset (grade)", String.format(java.util.Locale.US, "%.2f",
+                robot.turret.getTurretAngleOffsetDeg()));
+
         robot.updateTelemetry(Robot.RobotTelemetryMode.INIT);
+    }
+
+    private void applySafetyStart(Alliance selected) {
+        if (robot.drivetrain.getFollower() == null) return;
+        double startX = (selected == Alliance.BLUE) ? TurretConfig.BLUE_START_X : TurretConfig.RED_START_X;
+        double startY = (selected == Alliance.BLUE) ? TurretConfig.BLUE_START_Y : TurretConfig.RED_START_Y;
+        double startHeadingDeg = (selected == Alliance.BLUE)
+                ? TurretConfig.BLUE_START_HEADING_DEG : TurretConfig.RED_START_HEADING_DEG;
+        robot.drivetrain.setStartingPose(new Pose(
+                startX,
+                startY,
+                Math.toRadians(startHeadingDeg)
+        ));
+    }
+
+    private void applyFileStart() {
+        if (robot.drivetrain.getFollower() == null) return;
+        robot.drivetrain.setStartingPose(new Pose(
+                TurretConfig.FILE_START_X,
+                TurretConfig.FILE_START_Y,
+                Math.toRadians(TurretConfig.FILE_START_HEADING_DEG)
+        ));
     }
 
     @Override
@@ -192,6 +253,7 @@ public class VisionAlignTeleOp extends RobotOpMode {
         }
 
         telemetry.addData("Sloth Status", "HOT RELOAD WORKS PROPERLY!");
+        telemetry.addData("Folder / Fisier", TurretSubsystem.getLocationDiagnostics());
 
         // Telemetrie Live Target & Pitch Calculat din Funcție
         double distanceInches = robot.turret.getCurrentDistanceInches();
