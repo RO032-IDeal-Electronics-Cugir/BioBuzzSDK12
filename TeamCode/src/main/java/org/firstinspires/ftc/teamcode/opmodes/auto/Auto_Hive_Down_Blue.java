@@ -11,9 +11,6 @@ import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
-import android.content.Context;
-import android.content.SharedPreferences;
-
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
@@ -33,24 +30,18 @@ public class Auto_Hive_Down_Blue extends LinearOpMode {
     private static final Pose START_POSE = new Pose(79.43, 6.79, Math.toRadians(90.0));
     private static final Pose FLOWER_HIVE_CONTROL_POSE = new Pose(90.57, 24.53, Math.toRadians(270.0));
     private static final Pose FLOWER_HIVE_POSE = new Pose(94.48, 11.99, Math.toRadians(270.0));
-    private static final Pose SHOOT_HIVE_BACK_POSE = new Pose(84.48, 22.56, Math.toRadians(90.0));
+    private static final Pose SHOOT_HIVE_BACK_POSE = new Pose(85, 22.56, Math.toRadians(90.0));
     private static final Pose FLOWER_SIDE_POSE = new Pose(128.46, 94.76, Math.toRadians(0));
     private static final Pose SHOOT_HIVE_FRONT_POSE = new Pose(101.25, 134.65, Math.toRadians(0));
     private static final Pose COLLECT_CORNER_CONTROL_POSE = new Pose(110.76, 132.22, Math.toRadians(0));
     private static final Pose COLLECT_CORNER_POSE = new Pose(134.14, 134.96, Math.toRadians(0));
     private static final Pose SHOOT_HIVE_FRONT_CONTROL_POSE = new Pose(120.13, 125.89, Math.toRadians(0));
     private static final Pose PARK_CONTROL_POSE = new Pose(92.89, 76.28, Math.toRadians(0));
-    private static final Pose PARK_POSE = new Pose(131.53, 25.43, Math.toRadians(90.0));
+    private static final Pose PARK_POSE = new Pose(133, 44.64, Math.toRadians(180.0));
 
     // Cat de aproape trebuie sa fie turela de coș inainte de a trage
     private static final double AIM_TOLERANCE_DEG = 1.0;
     private static final long AIM_WAIT_MS = 1500;
-    private static final String PREFS = "biobuzz_pose";
-    private static final String KEY_X = "x";
-    private static final String KEY_Y = "y";
-    private static final String KEY_H = "h";
-    private static final long POSE_SAVE_INTERVAL_MS = 500;
-
     private Robot robot;
 
     @Override
@@ -115,6 +106,7 @@ public class Auto_Hive_Down_Blue extends LinearOpMode {
         robot.isAutoShooterAdjustmentEnabled = true;
 
         schedule(sequential(
+
                 parallel(
                         race(
                                 waitUntil(() -> robot.turret.isAimed(AIM_TOLERANCE_DEG)),
@@ -169,9 +161,11 @@ public class Auto_Hive_Down_Blue extends LinearOpMode {
                         instant(() -> robot.intake.stop()),
                         follow(follower, toPark)
                 )*/
-                follow(follower, toPark),
+                parallel(
+                        instant(() -> robot.turret.setMode(TurretSubsystem.Mode.LOCK_FORWARD)),
+                        follow(follower, toPark)
+                ),
 
-                instant(() -> robot.turret.setMode(TurretSubsystem.Mode.LOCK_FORWARD)),
                 race(
                         waitUntil(() -> robot.turret.isAimed(AIM_TOLERANCE_DEG)),
                         waitMs(AIM_WAIT_MS)
@@ -179,23 +173,8 @@ public class Auto_Hive_Down_Blue extends LinearOpMode {
                 instant(() -> robot.turret.resetEncoder())
         ));
 
-        SharedPreferences sp = hardwareMap.appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        long lastPoseSaveMs = 0;
         while (opModeIsActive()) {
             Scheduler.execute();
-
-            long nowMs = System.currentTimeMillis();
-            if (nowMs - lastPoseSaveMs >= POSE_SAVE_INTERVAL_MS) {
-                lastPoseSaveMs = nowMs;
-                if (follower != null) {
-                    Pose pose = robot.drivetrain.getPose();
-                    sp.edit()
-                            .putFloat(KEY_X, (float) pose.x())
-                            .putFloat(KEY_Y, (float) pose.y())
-                            .putFloat(KEY_H, (float) pose.heading())
-                            .apply();
-                }
-            }
         }
     }
 }

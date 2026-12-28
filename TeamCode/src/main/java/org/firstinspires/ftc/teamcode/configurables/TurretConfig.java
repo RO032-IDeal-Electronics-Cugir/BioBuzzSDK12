@@ -18,13 +18,13 @@ public class TurretConfig {
     public static double BLUE_GOAL_TOP_Y = 84.0;
 
     // Pozițiile de start standard (X inchi, Y inchi, Heading grade)
-    public static double RED_START_X = 58.0;
-    public static double RED_START_Y = 8.0;
-    public static double RED_START_HEADING_DEG = 90.0;
+    public static double RED_START_X = 9.52;
+    public static double RED_START_Y = 95.19;
+    public static double RED_START_HEADING_DEG = 0;
 
-    public static double BLUE_START_X = 84.0;
-    public static double BLUE_START_Y = 8.0;
-    public static double BLUE_START_HEADING_DEG = 90.0;
+    public static double BLUE_START_X = 133;
+    public static double BLUE_START_Y = 44.64;
+    public static double BLUE_START_HEADING_DEG = 180;
 
     // Parametri Mecanici & Senzori Turelă
     public static double TURRET_OFFSET_Y_CM = -10.0; // 10 cm în spatele centrului robotului

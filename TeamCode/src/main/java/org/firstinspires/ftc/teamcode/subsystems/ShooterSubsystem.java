@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -70,6 +71,7 @@ public class ShooterSubsystem {
         try {
             pollenMotor = hardwareMap.get(DcMotorEx.class, "pollenMotor");
             pollenMotor.setDirection(ShooterConfig.POLLEN_MOTOR_DIRECTION);
+            pollenMotor.setDirection(DcMotor.Direction.FORWARD);
             pollenMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             pollenMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         } catch (Exception e) {

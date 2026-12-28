@@ -11,9 +11,6 @@ import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
-import android.content.Context;
-import android.content.SharedPreferences;
-
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
@@ -40,17 +37,11 @@ public class Auto_Hive_Down_Red extends LinearOpMode {
     private static final Pose COLLECT_CORNER_POSE = new Pose(7.46, 6.91, Math.toRadians(180.0));
     private static final Pose PARK_CONTROL_POSE = new Pose(30.59, 47.59, Math.toRadians(180.0));
 //    private static final Pose SHOOT_HIVE_FRONT_CONTROL_POSE = new Pose(21.47, 15.7, Math.toRadians(90.0));
-    private static final Pose PARK_POSE = new Pose(9.48, 116.96, Math.toRadians(270.0));
+    private static final Pose PARK_POSE = new Pose(9.48, 116.96, Math.toRadians(0));
 
     // Cat de aproape trebuie sa fie turela de coș inainte de a trage
     private static final double AIM_TOLERANCE_DEG = 1.0;
     private static final long AIM_WAIT_MS = 1500;
-
-    private static final String PREFS = "biobuzz_pose";
-    private static final String KEY_X = "x";
-    private static final String KEY_Y = "y";
-    private static final String KEY_H = "h";
-    private static final long POSE_SAVE_INTERVAL_MS = 500;
 
     private Robot robot;
 
@@ -170,9 +161,11 @@ public class Auto_Hive_Down_Red extends LinearOpMode {
                         instant(() -> robot.intake.stop()),
                         follow(follower, toPark)
                 )*/
-                follow(follower, toPark),
+                parallel(
+                        instant(() -> robot.turret.setMode(TurretSubsystem.Mode.LOCK_FORWARD)),
+                        follow(follower, toPark)
+                ),
 
-                instant(() -> robot.turret.setMode(TurretSubsystem.Mode.LOCK_FORWARD)),
                 race(
                         waitUntil(() -> robot.turret.isAimed(AIM_TOLERANCE_DEG)),
                         waitMs(AIM_WAIT_MS)
@@ -180,23 +173,8 @@ public class Auto_Hive_Down_Red extends LinearOpMode {
                 instant(() -> robot.turret.resetEncoder())
         ));
 
-        SharedPreferences sp = hardwareMap.appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        long lastPoseSaveMs = 0;
         while (opModeIsActive()) {
             Scheduler.execute();
-
-            long nowMs = System.currentTimeMillis();
-            if (nowMs - lastPoseSaveMs >= POSE_SAVE_INTERVAL_MS) {
-                lastPoseSaveMs = nowMs;
-                if (follower != null) {
-                    Pose pose = robot.drivetrain.getPose();
-                    sp.edit()
-                            .putFloat(KEY_X, (float) pose.x())
-                            .putFloat(KEY_Y, (float) pose.y())
-                            .putFloat(KEY_H, (float) pose.heading())
-                            .apply();
-                }
-            }
         }
     }
 }
