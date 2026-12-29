@@ -28,11 +28,11 @@ public class Auto_Hive_Up_Red extends LinearOpMode {
 
     // Start: langa peretele rosu, heading 180 (cu spatele spre spectatori)
     private static final Pose START_POSE = new Pose(58.0, 8.0, Math.toRadians(90.0));
-    private static final Pose SHOOT_HIVE_FRONT_POSE = new Pose(56.0, 21.5, Math.toRadians(87.0));
-    private static final Pose COLLECT_CORNER_CONTROL_POSE = new Pose(36.74, 22.17, Math.toRadians(260.0));
-    private static final Pose COLLECT_CORNER_POSE = new Pose(6.25, 7, Math.toRadians(260.0));
-    private static final Pose SHOOT_HIVE_BACK_CONTROL_POSE = new Pose(31.88, 103.96, Math.toRadians(270.0));
-    private static final Pose SHOOT_HIVE_BACK_POSE = new Pose(57.2, 118.4, Math.toRadians(180.0));
+    private static final Pose SHOOT_HIVE_FRONT_POSE = new Pose(58.0, 17.5, Math.toRadians(90.0));
+    private static final Pose COLLECT_CORNER_CONTROL_POSE = new Pose(61.2, 5.11, Math.toRadians(180.0));
+    private static final Pose COLLECT_CORNER_POSE = new Pose(9.65, 6.68, Math.toRadians(180.0));
+    private static final Pose SHOOT_HIVE_BACK_CONTROL_POSE = new Pose(28.25, 115.07, Math.toRadians(270.0));
+    private static final Pose SHOOT_HIVE_BACK_POSE = new Pose(57, 123.12, Math.toRadians(270.0));
     private static final Pose FLOWER_HIVE_POSE = new Pose(47.11, 129.26, Math.toRadians(90.0));
     private static final Pose FLOWER_SIDE_CONTROL_POSE = new Pose(34.76, 108.76, Math.toRadians(180.0));
     private static final Pose FLOWER_SIDE_POSE = new Pose(12.7, 46.74, Math.toRadians(180.0));
@@ -75,8 +75,8 @@ public class Auto_Hive_Up_Red extends LinearOpMode {
         Path toCollectCorner = curve(SHOOT_HIVE_FRONT_POSE, COLLECT_CORNER_CONTROL_POSE, COLLECT_CORNER_POSE)
                 .linear(SHOOT_HIVE_FRONT_POSE.heading(), COLLECT_CORNER_POSE.heading());
 
-        Path toShootHiveFront = line(COLLECT_CORNER_POSE, SHOOT_HIVE_FRONT_POSE)
-                .linear(COLLECT_CORNER_POSE.heading(), SHOOT_HIVE_FRONT_POSE.heading());
+        Path toShootHiveBack = curve(COLLECT_CORNER_POSE, SHOOT_HIVE_BACK_CONTROL_POSE, SHOOT_HIVE_BACK_POSE)
+                .linear(COLLECT_CORNER_POSE.heading(), SHOOT_HIVE_BACK_POSE.heading());
 
         Path toShootHiveBack2 = line(FLOWER_HIVE_POSE, SHOOT_HIVE_BACK_POSE)
                 .linear(FLOWER_HIVE_POSE.heading(), SHOOT_HIVE_BACK_POSE.heading());
@@ -113,11 +113,9 @@ public class Auto_Hive_Up_Red extends LinearOpMode {
 
         schedule(sequential(
                 parallel(
-                        parallel(
-                                race(
-                                        waitUntil(() -> robot.turret.isAimed(AIM_TOLERANCE_DEG)),
-                                        waitMs(AIM_WAIT_MS)
-                                )
+                        race(
+                                waitUntil(() -> robot.turret.isAimed(AIM_TOLERANCE_DEG)),
+                                waitMs(AIM_WAIT_MS)
                         ),
                         follow(follower, toPreload)
                 ),
@@ -129,7 +127,7 @@ public class Auto_Hive_Up_Red extends LinearOpMode {
                 parallel(
                         race(
                              follow(follower, toCollectCorner),
-                             waitMs(6000)
+                             waitMs(5000)
                         ),
 
                         instant(() -> robot.intake.on())
@@ -142,16 +140,18 @@ public class Auto_Hive_Up_Red extends LinearOpMode {
                                 waitMs(AIM_WAIT_MS)
                         ),
 //                        instant(() -> robot.intake.stop()),
-                        follow(follower, toShootHiveFront)
+                        follow(follower, toShootHiveBack)
                 ),
+
                 parallel(
                         instant(() -> robot.intake.stop()),
                         ShootSalvoCommand.getSalvoCommand(robot)
                 ),
-                parallel(
-                        instant(() -> robot.turret.setMode(TurretSubsystem.Mode.LOCK_FORWARD)),
-                        follow(follower, toPark)
-                ),
+                waitMs(3000),
+//                parallel(
+//                        instant(() -> robot.turret.setMode(TurretSubsystem.Mode.LOCK_FORWARD)),
+//                        follow(follower, toPark)
+//                ),
 
                 race(
                         waitUntil(() -> robot.turret.isAimed(AIM_TOLERANCE_DEG)),
